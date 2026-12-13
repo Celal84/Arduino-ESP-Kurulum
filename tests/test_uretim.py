@@ -19,8 +19,7 @@ def yorumsuz(yol):
 
 def test_uno_wifi_ota_parcalari_uretilmez(uno_led):
     p = uret.plan(uno_led)
-    assert p["suzgec"] == ["+<*>"]
-    assert not any("ArduinoJson" in k for k in p["kutuphaneler"])
+    assert p["suzgec"] == ["+<*>"] and p["kutuphaneler"] == []
     assert "pio_panel" not in p["ini"] and "pio_birlestir" not in p["ini"] and "partitions" not in p["ini"]
     c = uret.config_h(p)
     assert "#define FAB_WIFI 0" in c and "#define FAB_OTA 0" in c and "#define FAB_EEPROM 1" in c
@@ -30,7 +29,7 @@ def test_uno_wifi_ota_parcalari_uretilmez(uno_led):
 
 def test_s3_wifi_parcalari_uretilir(ekranli_s3):
     p = uret.plan(ekranli_s3, "Celal84/Deneme")
-    assert p["suzgec"] == ["+<*>", "+<../ag/>"] and "pre:scripts/pio_panel.py" in p["ini"]
+    assert p["suzgec"] == ["+<*>", "+<../esp/>", "+<../ag/>"] and "pre:scripts/pio_panel.py" in p["ini"]
     c = uret.config_h(p)
     assert "#define FAB_WIFI 1" in c and "#define FAB_PSRAM 1" in c
     assert "https://github.com/Celal84/Deneme/releases/latest/download/manifest.json" in c
@@ -40,7 +39,7 @@ def test_s3_wifi_parcalari_uretilir(ekranli_s3):
 
 def test_deneysel_kartta_wifi_uretilmez():
     p = uret.plan(D("esp32c6", []))
-    assert p["suzgec"] == ["+<*>"] and p["esptool"]
+    assert p["suzgec"] == ["+<*>", "+<../esp/>"] and "WiFi" not in p["kutuphaneler"] and p["esptool"]
 
 
 def test_cekirdek_kodda_string_ve_arduinojson_yok():

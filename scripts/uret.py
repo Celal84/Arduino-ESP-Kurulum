@@ -91,8 +91,14 @@ def plan(d: dict, kod_repo: str = "kullanici/repo") -> dict:
     if profil["mimari"] == "esp" and (d["kart"].get("usb_cdc")):
         bayraklar += ["-DARDUINO_USB_MODE=1", "-DARDUINO_USB_CDC_ON_BOOT=1"]
     kutuphaneler, suzgec, betikler = [], ["+<*>"], []
+    # src dışındaki klasörler yalnızca gerektiğinde derlemeye girer; kütüphaneleri açıkça verilir
+    if profil["mimari"] == "esp":
+        suzgec.append("+<../esp/>")
+        kutuphaneler.append("Preferences")
     if oz["wifi"]:                      # Wi-Fi'sız kartta firmware/ag derlemeye hiç girmez
         suzgec.append("+<../ag/>")
+        kutuphaneler += ["WiFi", "WebServer", "DNSServer", "HTTPClient", "WiFiClientSecure", "Update", "LittleFS",
+                         "ESPmDNS"]
         kutuphaneler.append("bblanchon/ArduinoJson@^7.2.0")
         betikler.append("pre:scripts/pio_panel.py")
     if ekran_turu == 1:

@@ -2,6 +2,7 @@
 // Ekran varsa kurulum ağının QR kodu ekranda gösterilir. Şifre yalnızca NVS'te durur.
 #include "ag.h"
 #include <DNSServer.h>
+#include <ESPmDNS.h>
 #include "../src/uretilen/metinler.h"
 #if FAB_EKRAN
 #include "qrcode.h"   // ESP-IDF'in yerleşik QR üreticisi (ek kütüphane yok)
@@ -58,6 +59,8 @@ static void baglandi() {
     WiFi.mode(WIFI_STA);
     kurulum = false;
   }
+  MDNS.begin(FAB_KISA_AD);            // http://<ad>.local
+  MDNS.addService("http", "tcp", 80);
   ekran_durum(F(METIN_WIFI_BAGLI), ip_yazi);
 }
 

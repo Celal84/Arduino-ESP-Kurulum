@@ -1,0 +1,15 @@
+/* Windows uygulamasına özgü ekler. Ortak görünüm: /shared/ios-settings.css */
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url("fonts/Inter.woff2") format("woff2");
+}
+:root { --yazi: "Inter", system-ui, "Segoe UI", sans-serif; }
+body { font-feature-settings: "cv11", "ss03"; }
+.adimlar { margin: 0; padding: 12px 14px 12px 36px; font-size: 15px; user-select: text; }
+.adimlar li { margin-bottom: 7px; } .adimlar li:last-child { margin: 0; }
+.yukleme-kutu { padding: 16px 14px; }
+.yukleme-kutu .adim { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; color: var(--soluk); }
+.seri-cubuk { display: flex; gap: 8px; margin-top: 12px; }
+.seri-cubuk .dugme { min-height: 44px; padding: 9px 12px; }
+.sss h3 { margin: 0 0 3px; font-size: 16px; } .sss p { margin: 0 0 12px; color: var(--soluk); }
+.sss p:last-child { margin: 0; }

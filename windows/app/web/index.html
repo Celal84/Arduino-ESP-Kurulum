@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurulum</title>
+<link rel="stylesheet" href="/shared/ios-settings.css">
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<section class="sayfa" id="ana">
+  <h1 class="buyuk-baslik" id="ad">…</h1>
+  <p class="alt-baslik" id="alt"></p>
+  <button class="bildirim kotu" id="bildirim" data-eylem="bildirim_kapat" hidden></button>
+  <p class="grup-adi">Cihaz</p>
+  <div class="grup" id="g-cihaz"></div>
+  <p class="grup-adi">Yazılım</p>
+  <div class="grup" id="g-yazilim"></div>
+  <p class="grup-adi">Test</p>
+  <div class="grup" id="g-test"></div>
+  <div id="b-wifi" hidden>
+    <p class="grup-adi">Wi-Fi</p>
+    <div class="grup" id="g-wifi"></div>
+  </div>
+  <p class="grup-adi">Yardım</p>
+  <div class="grup" id="g-yardim"></div>
+</section>
+
+<section class="sayfa sagda" id="s-cihaz">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Bağlı kart</h1>
+  <div class="grup" id="c-bilgi"></div>
+  <p class="grup-adi">Portlar</p>
+  <div class="grup" id="c-portlar"></div>
+  <p class="grup-notu">Kart görünmüyorsa veri kablosu kullandığından emin ol, sonra Sorun giderme'ye bak.</p>
+</section>
+
+<section class="sayfa sagda" id="s-yukleme">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Yükleme</h1>
+  <div class="grup yukleme-kutu">
+    <div class="adim"><span id="y-adim">Hazır</span><span id="y-yuzde"></span></div>
+    <div class="ilerleme"><i id="y-cubuk"></i></div>
+  </div>
+  <div class="bildirim iyi" id="y-tamam" hidden></div>
+  <div class="bildirim kotu" id="y-hata" hidden></div>
+  <p class="grup-notu">Yükleme bitene kadar kabloyu çıkarma. Ayrıntı: Seri ekran.</p>
+</section>
+
+<section class="sayfa sagda" id="s-test">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Donanım testi</h1>
+  <div class="grup" id="t-liste"></div>
+  <p class="grup-notu">Modüle dokun, test çalışsın. Düğme testinde 5 saniye içinde düğmeye bas. Modülleri tek tek takıp dene.</p>
+</section>
+
+<section class="sayfa sagda" id="s-seri">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Seri ekran</h1>
+  <div class="grup">
+    <div class="satir simgesiz"><span class="satir-baslik">Canlı günlük</span>
+      <button class="anahtar" id="s-anahtar" role="switch" aria-checked="false" aria-label="Canlı günlük" data-eylem="seri_anahtar"></button></div>
+  </div>
+  <div class="grup" style="margin-top:12px"><pre class="gunluk" id="seri"></pre></div>
+  <div class="seri-cubuk"><button class="dugme ikincil" data-eylem="seri_kopyala">Kopyala</button><button class="dugme ikincil" data-eylem="seri_temizle">Temizle</button></div>
+</section>
+
+<section class="sayfa sagda" id="s-wifi">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Wi-Fi kurulumu</h1>
+  <div class="grup"><ol class="adimlar" id="w-adimlar"></ol></div>
+  <img class="qr" id="w-qr" alt="Kurulum ağı QR kodu">
+  <div class="grup" id="w-baglanti"></div>
+  <p class="grup-notu">Wi-Fi şifresi yalnızca cihazda saklanır.</p>
+</section>
+
+<section class="sayfa sagda" id="s-sorun">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Sorun giderme</h1>
+  <div class="grup"><div class="yazi sss" id="sorun"></div></div>
+</section>
+
+<section class="sayfa sagda" id="s-hakkinda">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Hakkında</h1>
+  <div class="grup" id="h-liste"></div>
+  <p class="grup-notu">Yazı tipi: Inter (SIL Open Font License 1.1). Yükleme araçları kendi açık lisanslarıyla gömülüdür.</p>
+</section>
+
+<div class="perde" id="perde"></div>
+<div class="alt-kutu" id="kutu"></div>
+<script src="/shared/gezinme.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>

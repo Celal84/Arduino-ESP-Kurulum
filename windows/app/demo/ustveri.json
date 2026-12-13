@@ -1,0 +1,12 @@
+{
+ "ad": "Sablon", "proje_adi": "Örnek Proje", "aciklama": "LED, düğme ve küçük ekranlı örnek", "surum": "0.1.0",
+ "etiket": "Sablon_v0.1.0",
+ "kart": {"id": "esp32s3", "ad": "ESP32-S3 DevKitC-1", "destek": "tam", "mimari": "esp", "cip": "esp32s3", "mantik_voltaji": 3.3,
+          "yukleme": {"yontem": "esptool", "hiz": 460800, "reset_1200bps": false, "dtr_reset": true, "tarayici": true}},
+ "ozellikler": {"wifi": true, "ota": true, "panel": true, "ble": false}, "ekran": true,
+ "moduller": [{"id": "led1", "ad": "Kırmızı LED"}, {"id": "dugme1", "ad": "Düğme"}, {"id": "ekran", "ad": "OLED ekran"}],
+ "parcalar": [], "yayin_repo": "kullanici/repo",
+ "manifest_url": "https://github.com/kullanici/repo/releases/latest/download/manifest.json",
+ "ap_adi": "Sablon-Kurulum", "factory_flash_offset": "0x0", "otadata_offset": "0xe000", "app0_offset": "0x10000",
+ "dosyalar": {"yazilim": "Sablon_v0.1.0.bin", "factory": "Sablon_v0.1.0_factory.bin", "boot_app0": "boot_app0.bin"}
+}

@@ -1,18 +1,10 @@
-// Kalıcı ayarlar. Wi-Fi'sız kartlarda EEPROM; ESP'de NVS (Preferences). Şifre/anahtar yalnızca cihazda durur.
+// Kalıcı ayarlar — Wi-Fi'sız kartlar: EEPROM (AVR, Renesas). ESP sürümü: firmware/esp/ayarlar_esp.cpp (NVS).
 #include "fab.h"
 
+#if !FAB_ESP
 static uint16_t acilis = 0;
 
-#if FAB_ESP
-#include <Preferences.h>
-void ayarlar_baslat() {
-  Preferences p;
-  p.begin("fab", false);
-  acilis = p.getUShort("acilis", 0) + 1;
-  p.putUShort("acilis", acilis);
-  p.end();
-}
-#elif FAB_EEPROM
+#if FAB_EEPROM
 #include <EEPROM.h>
 #define SIHIR 0xFAB1
 void ayarlar_baslat() {
@@ -33,3 +25,4 @@ void ayarlar_baslat() { acilis = 1; }     // bu kartta kalıcı bellek kullanıl
 #endif
 
 uint16_t ayarlar_acilis_sayisi() { return acilis; }
+#endif
