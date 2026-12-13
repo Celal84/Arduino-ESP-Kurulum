@@ -52,7 +52,7 @@ button.satir:active { background: var(--basili); }
 .simge.lacivert { background: #3d4fd1; } .simge.turkuaz { background: #19a9b8; }
 .satir-baslik { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .satir-aciklama { display: block; color: var(--soluk); font-size: 13px; margin-top: 1px; }
-.satir-deger { flex: 0 1 auto; max-width: 55%; color: var(--soluk); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.satir-deger { flex: 0 0 auto; max-width: 55%; color: var(--soluk); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .satir-deger.iyi { color: var(--yesil); } .satir-deger.kotu { color: var(--kirmizi); }
 .ok { flex: none; width: 9px; height: 15px; color: var(--cizgi); filter: brightness(.82); }
 .rozet { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--kirmizi); color: #fff; font-size: 13px; font-weight: 600; line-height: 20px; text-align: center; }

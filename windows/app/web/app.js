@@ -20,7 +20,7 @@ function ciz() {
   const kartDeger = c.port ? c.port : 'Bağlı değil';
   const surumDeger = c.sorgulaniyor ? '<span class="donen"></span>' : (c.surum ? 'v' + kacis(c.surum) : (c.port ? 'Bilinmiyor' : '—'));
   yaz('g-cihaz',
-    satir({ simge: 'kart', renk: 'lacivert', baslik: p.kart, deger: kartDeger, durum: c.port ? 'iyi' : '', ac: 's-cihaz' }) +
+    satir({ simge: 'kart', renk: 'lacivert', baslik: p.kart.split(' (')[0], deger: kartDeger, durum: c.port ? 'iyi' : '', ac: 's-cihaz' }) +
     satir({ simge: 'bilgi', renk: 'gri', baslik: 'Karttaki sürüm', deger: '', id: 'r-surum' }).replace('data-deger></span>', 'data-deger>' + surumDeger + '</span>') +
     satir({ simge: 'yenile', renk: 'mavi', baslik: 'Yenile', deger: '', eylem: 'yenile', vurgu: true }));
 
