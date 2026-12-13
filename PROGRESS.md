@@ -25,8 +25,23 @@ Oturum yarıda kalırsa buradan devam edilir. Her faz bitince güncellenir.
 - Tasarım notu: açılıştaki donanım testi eksik modülü günlüğe yazar ama sürümü geçersiz saymaz (takılı olmayan sensör yüzünden geri dönüş olmasın); geri dönüşü tetikleyen şey çökme/kilitlenmedir.
 - Ekran: OLED → U8g2 (AVR sayfa sayfa, ESP tam tampon); TFT (yalnızca ESP) → Adafruit GFX + U8g2 fontu, PSRAM varsa tam tuval, yoksa 40 px şerit.
 - Bölümleme: `firmware/partitions/fab_{4,8,16}MB.csv` (otadata 0xe000, app0 0x10000 hepsinde aynı).
-## Faz 3 — GitHub Actions ⏳
-## Faz 4 — Windows uygulaması ⏳
-## Faz 5 — Video ve kılavuz ⏳
-## Faz 6 — /yeni-proje ⏳
+## Faz 3 — GitHub Actions ✅
+- `.github/workflows/fabrika.yml`: `karar` (pytest + şablon koruması) → `derle-firmware` → `uret-medya` ‖ `paketle-windows` → `yayinla`.
+- `scripts/karar.py` (release kararı: etiket yoksa), `topla.py` (çıktılar + `ustveri.json`), `manifest.py` (SHA256, `manifest.json`, release notu, ESP Web Tools sayfası).
+- Sapma: Pages, `actions/deploy-pages` yerine yayın reposunun `gh-pages` dalına itilir (gizli kod reposunda `PUBLISH_TOKEN` ile başka repoya yazabilmek için). Pages'in bir kez açılması gerekir (`/yeni-proje` adım 5).
+- `.github/workflows/matris.yml`: tüm kartlar tek matris işiyle (elle; `suzgec` girdisiyle alt küme).
+
+## Faz 4 — Windows uygulaması ✅ (gerçek kartla DENENMEDİ)
+- `windows/app/fab/`: `seri.py` (tek seri port yöneticisi), `yukleyici.py` (profilden komutlar), `guncelleme.py`, `sunucu.py` (127.0.0.1 + oturum anahtarı), `sahte.py` (demo/test).
+- `windows/app/web/`: iOS Ayarlar düzeni; ortak tasarım `ui/shared/ios-settings.css` + `gezinme.js`; gömülü yazı tipi Inter (OFL).
+- Sapma: canlı veri için WebSocket yerine Server-Sent Events (standart kütüphaneyle, ek bağımlılık yok); davranış pencere, tarayıcı ve testte aynı.
+- "Dosyadan seç" Windows'un kendi dosya kutusunu arka uçtan açar (JS köprüsü yok).
+
+## Faz 5 — Video ve kılavuz ✅
+- `scripts/sema.py` (mantıksal SVG şema), `senaryo.py` (→ `senaryo.yaml`), `ekran_al.py` (Playwright, --demo, 420x780 açık/koyu), `make_video.py` (edge-tts + ffmpeg, .srt), `make_pdf.py` (A4), `check_font.py`.
+- Sapma: SVG→PNG ve PDF için ayrı kütüphane yerine aynı Chrome kullanılır (şema videoda 1080p PNG, PDF'te vektör kalır).
+
+## Faz 6 — /yeni-proje ✅
+- `.claude/commands/yeni-proje.md`
+
 ## Bitiş testleri ⏳
