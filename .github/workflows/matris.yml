@@ -1,0 +1,55 @@
+# Derleme denemesi: tüm TAM ve DENEYSEL kartlar tek matris işiyle paralel derlenir (elle çalıştırılır).
+name: Kart matrisi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      matris: ${{ steps.l.outputs.matris }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyyaml
+      - id: l
+        run: echo "matris=$(python scripts/matris_donanim.py --liste)" >> "$GITHUB_OUTPUT"
+  derle:
+    needs: liste
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        secim: ${{ fromJson(needs.liste.outputs.matris) }}
+    name: ${{ matrix.secim.kart }} (${{ matrix.secim.destek }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-matris-${{ matrix.secim.kart }}-${{ hashFiles('scripts/kartlar.yaml') }}
+      - run: pip install -q platformio pyyaml
+      - name: Üret ve denetle
+        run: |
+          python scripts/matris_donanim.py "${{ matrix.secim.kart }}" /tmp/d.yaml
+          python scripts/check_donanim.py /tmp/d.yaml
+          python scripts/check_text.py /tmp/d.yaml
+          python scripts/uret.py /tmp/d.yaml --repo "$GITHUB_REPOSITORY"
+      - name: Derle
+        run: |
+          set -o pipefail
+          pio run 2>&1 | tee build.log
+      - name: Boyut denetimi ve çıktılar
+        run: |
+          python scripts/check_size.py build.log /tmp/d.yaml | tee boyut.txt
+          python scripts/topla.py /tmp/d.yaml --repo "$GITHUB_REPOSITORY"
+          ls -l out
+          {
+            echo "### ${{ matrix.secim.kart }}"
+            cat boyut.txt
+          } >> "$GITHUB_STEP_SUMMARY"

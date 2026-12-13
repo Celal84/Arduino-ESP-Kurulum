@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cihaz paneli</title>
+<link rel="stylesheet" href="../../ui/shared/ios-settings.css">
+</head>
+<body>
+<section class="sayfa" id="ana">
+  <h1 class="buyuk-baslik" id="ad">…</h1>
+  <p class="alt-baslik" id="surum"></p>
+  <div class="bildirim" id="bildirim" hidden></div>
+  <div id="ana-gruplar"></div>
+</section>
+
+<section class="sayfa sagda" id="s-guncelle">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Güncelleme</h1>
+  <div class="grup" id="g-durum"></div>
+  <div class="grup-notu" id="g-not"></div>
+  <div style="margin-top:18px" id="g-ilerleme" hidden><div class="ilerleme"><i id="g-cubuk"></i></div></div>
+  <div style="margin-top:18px"><button class="dugme" id="g-dugme" data-eylem="guncelle" hidden>Güncelle</button></div>
+</section>
+
+<section class="sayfa sagda" id="s-wifi">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Wi-Fi</h1>
+  <div class="grup" id="w-durum"></div>
+  <p class="grup-adi">Ağlar</p>
+  <div class="grup" id="w-aglar"><div class="satir simgesiz"><span class="satir-baslik">Aranıyor…</span><span class="donen"></span></div></div>
+  <p class="grup-notu">Şifre yalnızca bu cihazda saklanır.</p>
+</section>
+
+<section class="sayfa sagda" id="s-test">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Donanım testi</h1>
+  <div class="grup" id="t-liste"></div>
+  <p class="grup-notu">Modüle dokun, test çalışsın. Düğme testinde 5 saniye içinde düğmeye bas.</p>
+</section>
+
+<section class="sayfa sagda" id="s-tani">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Arıza tespiti</h1>
+  <div class="grup" id="a-liste"></div>
+  <p class="grup-notu">Voltaj düşmesi artıyorsa adaptörü değiştir (en az 5V 2A). Powerbank düşük akımda kapanabilir.</p>
+</section>
+
+<section class="sayfa sagda" id="s-gunluk">
+  <div class="ust-cubuk"><button class="geri" data-geri></button></div>
+  <h1 class="sayfa-baslik">Olay günlüğü</h1>
+  <div class="grup"><pre class="gunluk" id="gunluk">…</pre></div>
+</section>
+
+<div class="perde" id="perde"></div>
+<div class="alt-kutu" id="kutu"></div>
+<script src="../../ui/shared/gezinme.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

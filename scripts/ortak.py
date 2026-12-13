@@ -19,7 +19,7 @@ VERI_YOLU_SPI = ("mosi", "miso", "sck")
 MOTOR_TURLERI = {"servo", "motor", "dc_motor", "step_motor"}
 VARSAYILAN_YON = {
     "sda": "cift", "scl": "cift", "mosi": "cikis", "sck": "cikis", "cs": "cikis", "trig": "cikis",
-    "pwm": "cikis", "miso": "giris", "echo": "giris", "analog": "giris", "kesme": "giris",
+    "pwm": "cikis", "dc": "cikis", "rst": "cikis", "bl": "cikis", "miso": "giris", "echo": "giris", "analog": "giris", "kesme": "giris",
 }
 TUR_YONU = {"led": "cikis", "buzzer": "cikis", "role": "cikis", "dijital_cikis": "cikis", "servo": "cikis",
             "motor": "cikis", "dugme": "giris", "dijital_giris": "giris"}
