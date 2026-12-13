@@ -1,0 +1,23 @@
+# Uçtan uca deneme (b): Arduino Uno + LED + düğme
+sablon: false
+proje: {ad: "Smoke Uno", kisa_ad: SmokeUno, aciklama: "Arduino Uno, LED ve düğme", kullanici: yetiskin}
+kart: {model: uno}
+ozellikler: {}
+guc: {kaynak: usb, voltaj: 5, akim_ma: 500}
+yayin: {repo: ayni}
+video: {ses: tr-TR-EmelNeural, ayrinti: kisa}
+moduller:
+  - id: led1
+    ad: "LED (220 Ω dirençle)"
+    tur: led
+    pinler:
+      - {sinyal: dijital, kart_pini: D8, modul_pini: "Uzun bacak (+)", renk: kirmizi}
+      - {sinyal: gnd, kart_pini: GND, modul_pini: "Kısa bacak (−)", renk: siyah}
+  - id: dugme1
+    ad: "Düğme"
+    tur: dugme
+    pinler:
+      - {sinyal: dijital, kart_pini: D2, modul_pini: "1. bacak", renk: sari}
+      - {sinyal: gnd, kart_pini: GND, modul_pini: "2. bacak", renk: siyah}
+parcalar:
+  - {ad: "220 Ω direnç", adet: 1}

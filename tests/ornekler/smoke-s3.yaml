@@ -1,0 +1,23 @@
+# Uçtan uca deneme (a): ESP32-S3 + LED + düğme
+sablon: false
+proje: {ad: "Smoke S3", kisa_ad: SmokeS3, aciklama: "ESP32-S3, LED ve düğme", kullanici: yetiskin}
+kart: {model: esp32s3, usb_cdc: false}
+ozellikler: {wifi: true, panel: true, ota: true}
+guc: {kaynak: usb, voltaj: 5, akim_ma: 500}
+yayin: {repo: ayni}
+video: {ses: tr-TR-EmelNeural, ayrinti: kisa}
+moduller:
+  - id: led1
+    ad: "LED (220 Ω dirençle)"
+    tur: led
+    pinler:
+      - {sinyal: dijital, kart_pini: 4, modul_pini: "Uzun bacak (+)", renk: kirmizi}
+      - {sinyal: gnd, kart_pini: GND, modul_pini: "Kısa bacak (−)", renk: siyah}
+  - id: dugme1
+    ad: "Düğme"
+    tur: dugme
+    pinler:
+      - {sinyal: dijital, kart_pini: 5, modul_pini: "1. bacak", renk: sari}
+      - {sinyal: gnd, kart_pini: GND, modul_pini: "2. bacak", renk: siyah}
+parcalar:
+  - {ad: "220 Ω direnç", adet: 1}

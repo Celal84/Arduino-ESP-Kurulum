@@ -1,0 +1,467 @@
+# KART PROFİLLERİ — denetim, derleme, Windows uygulaması ve video kuralları BURADAN okur.
+# Kaynak: PlatformIO kart tanımları (bellek, yükleme), çekirdek pins_arduino.h (sabit I2C/SPI),
+# çip veri sayfalarındaki standart haritalar (strapping, ADC2, yalnızca giriş).
+# Boş (null) alan = doğrulanmadı; denetim o kuralı atlar. Uydurma değer YAZILMAZ.
+#
+# destek: tam | deneysel | disi
+# pin_bicimi: gpio (ESP: GPIO numarası) | arduino (D0.., A0.. etiketleri)
+# pwm / kesme: "hepsi" | liste | null (doğrulanmadı)
+
+destek_disi:
+  esp32h2: "ESP32-H2 desteklenmiyor (Wi-Fi yok). En yakın: esp32c6 (deneysel) ya da esp32c3."
+  esp32p4: "ESP32-P4 desteklenmiyor. En yakın: esp32s3."
+  esp8266: "ESP8266 desteklenmiyor. En yakın: esp32c3 (benzer fiyat, Wi-Fi + BLE)."
+  raspberrypi: "Raspberry Pi bu fabrikanın kapsamı dışında (ayrı uygulamada)."
+  pico: "Raspberry Pi Pico bu fabrikanın kapsamı dışında. En yakın: esp32c3."
+
+_esp_yukleme: &esp_yukleme
+  yontem: esptool
+  hiz: 460800
+  reset_1200bps: false
+  dtr_reset: true
+  tarayici: true
+
+_esp_yetenek: &esp_tam
+  wifi: true
+  ble: true
+  klasik_bt: false
+  ota: true
+  psram: false
+
+_usb_only: &usb_only   # deneysel kartlarda ilk aşamada Wi-Fi/OTA kapalı
+  wifi: false
+  ble: false
+  klasik_bt: false
+  ota: false
+  psram: false
+
+kartlar:
+  # ───────────── TAM DESTEK: ESP ─────────────
+  esp32:
+    ad: "ESP32 DevKit (WROOM-32)"
+    destek: tam
+    mimari: esp
+    cip: esp32
+    mantik_voltaji: 3.3
+    flash_kb: 4096
+    ram_kb: 320
+    max_ram_pct: 85
+    yetenekler: {wifi: true, ble: true, klasik_bt: true, ota: true, psram: false}
+    yukleme: *esp_yukleme
+    bootloader_offset: 0x1000
+    factory_flash_offset: 0x0
+    bolumleme: fab_4MB.csv
+    pin_bicimi: gpio
+    pinler:
+      gecerli: [0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35, 36, 39]
+      fixed_i2c: null
+      fixed_spi: null
+      varsayilan_i2c: {sda: 21, scl: 22}
+      varsayilan_spi: {mosi: 23, miso: 19, sck: 18}
+      strapping: [0, 2, 5, 12, 15]
+      usb: []
+      seri: [1, 3]
+      flash: [6, 7, 8, 9, 10, 11]
+      psram: []
+      yalniz_giris: [34, 35, 36, 37, 38, 39]
+      yalniz_analog: []
+      analog: [32, 33, 34, 35, 36, 39, 0, 2, 4, 12, 13, 14, 15, 25, 26, 27]
+      adc2: [0, 2, 4, 12, 13, 14, 15, 25, 26, 27]
+      pwm: hepsi
+      kesme: hepsi
+    platformio: {platform: "espressif32@6.9.0", board: esp32dev, framework: arduino}
+
+  esp32s2:
+    ad: "ESP32-S2 (Saola / DevKitM)"
+    destek: tam
+    mimari: esp
+    cip: esp32s2
+    mantik_voltaji: 3.3
+    flash_kb: 4096
+    ram_kb: 320
+    max_ram_pct: 85
+    yetenekler: {wifi: true, ble: false, klasik_bt: false, ota: true, psram: false}
+    yukleme: *esp_yukleme
+    bootloader_offset: 0x1000
+    factory_flash_offset: 0x0
+    bolumleme: fab_4MB.csv
+    pin_bicimi: gpio
+    pinler:
+      gecerli: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]
+      fixed_i2c: null
+      fixed_spi: null
+      varsayilan_i2c: {sda: 8, scl: 9}
+      varsayilan_spi: {mosi: 35, miso: 37, sck: 36}
+      strapping: [0, 45, 46]
+      usb: [19, 20]
+      seri: [43, 44]
+      flash: [26, 27, 28, 29, 30, 31, 32]
+      psram: []
+      yalniz_giris: [46]
+      yalniz_analog: []
+      analog: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      adc2: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      pwm: hepsi
+      kesme: hepsi
+    platformio: {platform: "espressif32@6.9.0", board: esp32-s2-saola-1, framework: arduino}
+
+  esp32s3: &esp32s3
+    ad: "ESP32-S3 DevKitC-1 (N8, PSRAM'siz)"
+    destek: tam
+    mimari: esp
+    cip: esp32s3
+    mantik_voltaji: 3.3
+    flash_kb: 8192
+    ram_kb: 320
+    max_ram_pct: 85
+    yetenekler: *esp_tam
+    yukleme: *esp_yukleme
+    bootloader_offset: 0x0
+    factory_flash_offset: 0x0
+    bolumleme: fab_8MB.csv
+    pin_bicimi: gpio
+    pinler: &s3_pinler
+      gecerli: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]
+      fixed_i2c: null
+      fixed_spi: null
+      varsayilan_i2c: {sda: 8, scl: 9}
+      varsayilan_spi: {mosi: 11, miso: 13, sck: 12}
+      strapping: [0, 3, 45, 46]
+      usb: [19, 20]
+      seri: [43, 44]
+      flash: [26, 27, 28, 29, 30, 31, 32]
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      analog: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      adc2: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      pwm: hepsi
+      kesme: hepsi
+    platformio: {platform: "espressif32@6.9.0", board: esp32-s3-devkitc-1, framework: arduino}
+
+  esp32s3-n16r8:
+    <<: *esp32s3
+    ad: "ESP32-S3 DevKitC-1 N16R8 (16 MB flash, 8 MB PSRAM)"
+    flash_kb: 16384
+    yetenekler: {wifi: true, ble: true, klasik_bt: false, ota: true, psram: true}
+    bolumleme: fab_16MB.csv
+    pinler:
+      <<: *s3_pinler
+      psram: [35, 36, 37]
+    platformio:
+      platform: "espressif32@6.9.0"
+      board: esp32-s3-devkitc-1
+      framework: arduino
+      ek:
+        - "board_build.arduino.memory_type = qio_opi"
+        - "board_build.flash_mode = qio"
+        - "board_upload.flash_size = 16MB"
+        - "board_upload.maximum_size = 16777216"
+      build_flags: ["-DBOARD_HAS_PSRAM"]
+
+  esp32c3:
+    ad: "ESP32-C3 (DevKitM / Super Mini)"
+    destek: tam
+    mimari: esp
+    cip: esp32c3
+    mantik_voltaji: 3.3
+    flash_kb: 4096
+    ram_kb: 320
+    max_ram_pct: 85
+    yetenekler: *esp_tam
+    yukleme: *esp_yukleme
+    bootloader_offset: 0x0
+    factory_flash_offset: 0x0
+    bolumleme: fab_4MB.csv
+    pin_bicimi: gpio
+    pinler:
+      gecerli: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 18, 19, 20, 21]
+      fixed_i2c: null
+      fixed_spi: null
+      varsayilan_i2c: {sda: 8, scl: 9}
+      varsayilan_spi: {mosi: 6, miso: 5, sck: 4}
+      strapping: [2, 8, 9]
+      usb: [18, 19]
+      seri: [20, 21]
+      flash: [11, 12, 13, 14, 15, 16, 17]
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      analog: [0, 1, 2, 3, 4, 5]
+      adc2: [5]
+      pwm: hepsi
+      kesme: hepsi
+    platformio: {platform: "espressif32@6.9.0", board: esp32-c3-devkitm-1, framework: arduino}
+
+  # ───────────── TAM DESTEK: AVR ─────────────
+  uno: &uno
+    ad: "Arduino Uno R3"
+    destek: tam
+    mimari: avr
+    cip: atmega328p
+    mantik_voltaji: 5
+    flash_kb: 31.5
+    ram_kb: 2
+    max_ram_pct: 75
+    yetenekler: *usb_only
+    yukleme: {yontem: avrdude, protokol: arduino, hiz: 115200, reset_1200bps: false, dtr_reset: true, tarayici: false}
+    pin_bicimi: arduino
+    pinler: &uno_pinler
+      dijital_sayisi: 14
+      analog_sayisi: 6
+      analog_taban: 14
+      fixed_i2c: {sda: A4, scl: A5}
+      fixed_spi: {mosi: D11, miso: D12, sck: D13, ss: D10}
+      strapping: []
+      usb: []
+      seri: [D0, D1]
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      adc2: []
+      pwm: [D3, D5, D6, D9, D10, D11]
+      kesme: [D2, D3]
+    platformio: {platform: atmelavr, board: uno, framework: arduino}
+
+  nano:
+    <<: *uno
+    ad: "Arduino Nano (ATmega328P, yeni bootloader)"
+    flash_kb: 30
+    yukleme: {yontem: avrdude, protokol: arduino, hiz: 115200, eski_hiz: 57600, reset_1200bps: false, dtr_reset: true, tarayici: false}
+    pinler: &nano_pinler
+      <<: *uno_pinler
+      analog_sayisi: 8
+      yalniz_analog: [A6, A7]
+    platformio: {platform: atmelavr, board: nanoatmega328new, framework: arduino}
+
+  nano-eski:
+    <<: *uno
+    ad: "Arduino Nano (ATmega328P, eski bootloader)"
+    flash_kb: 30
+    yukleme: {yontem: avrdude, protokol: arduino, hiz: 57600, eski_hiz: 115200, reset_1200bps: false, dtr_reset: true, tarayici: false}
+    pinler: *nano_pinler
+    platformio: {platform: atmelavr, board: nanoatmega328, framework: arduino}
+
+  mega:
+    ad: "Arduino Mega 2560"
+    destek: tam
+    mimari: avr
+    cip: atmega2560
+    mantik_voltaji: 5
+    flash_kb: 248
+    ram_kb: 8
+    max_ram_pct: 75
+    yetenekler: *usb_only
+    yukleme: {yontem: avrdude, protokol: wiring, hiz: 115200, reset_1200bps: false, dtr_reset: true, tarayici: false}
+    pin_bicimi: arduino
+    pinler:
+      dijital_sayisi: 54
+      analog_sayisi: 16
+      analog_taban: 54
+      fixed_i2c: {sda: D20, scl: D21}
+      fixed_spi: {mosi: D51, miso: D50, sck: D52, ss: D53}
+      strapping: []
+      usb: []
+      seri: [D0, D1]
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      adc2: []
+      pwm: [D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, D46]
+      kesme: [D2, D3, D18, D19, D20, D21]
+    platformio: {platform: atmelavr, board: megaatmega2560, framework: arduino}
+
+  leonardo: &leonardo
+    ad: "Arduino Leonardo"
+    destek: tam
+    mimari: avr
+    cip: atmega32u4
+    mantik_voltaji: 5
+    flash_kb: 28
+    ram_kb: 2.5
+    max_ram_pct: 75
+    yetenekler: *usb_only
+    yukleme: {yontem: avrdude, protokol: avr109, hiz: 57600, reset_1200bps: true, dtr_reset: false, tarayici: false}
+    pin_bicimi: arduino
+    pinler:
+      dijital_sayisi: 14
+      analog_sayisi: 6
+      analog_taban: 18
+      fixed_i2c: {sda: D2, scl: D3}
+      fixed_spi: {mosi: ICSP, miso: ICSP, sck: ICSP}   # SPI yalnızca ICSP başlığında
+      strapping: []
+      usb: []
+      seri: []
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      adc2: []
+      pwm: [D3, D5, D6, D9, D10, D11, D13]
+      kesme: [D0, D1, D2, D3, D7]
+    platformio: {platform: atmelavr, board: leonardo, framework: arduino}
+
+  micro:
+    <<: *leonardo
+    ad: "Arduino Micro"
+    platformio: {platform: atmelavr, board: micro, framework: arduino}
+
+  # ───────────── DENEYSEL (yalnızca USB; Wi-Fi/OTA kapalı) ─────────────
+  esp32c6:
+    ad: "ESP32-C6 DevKitC-1 (deneysel)"
+    destek: deneysel
+    mimari: esp
+    cip: esp32c6
+    mantik_voltaji: 3.3
+    flash_kb: 8192
+    ram_kb: 320
+    max_ram_pct: 85
+    yetenekler: *usb_only
+    yukleme: *esp_yukleme
+    bootloader_offset: 0x0
+    factory_flash_offset: 0x0
+    bolumleme: fab_8MB.csv
+    pin_bicimi: gpio
+    pinler:
+      gecerli: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+      fixed_i2c: null
+      fixed_spi: null
+      varsayilan_i2c: {sda: 6, scl: 7}
+      varsayilan_spi: null
+      strapping: [4, 5, 8, 9, 15]
+      usb: [12, 13]
+      seri: [16, 17]
+      flash: [24, 25, 26, 27, 28, 29, 30]
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      analog: [0, 1, 2, 3, 4, 5, 6]
+      adc2: []
+      pwm: hepsi
+      kesme: hepsi
+    platformio:
+      platform: "https://github.com/pioarduino/platform-espressif32/releases/download/53.03.13/platform-espressif32.zip"
+      board: esp32-c6-devkitc-1
+      framework: arduino
+
+  nano-esp32:
+    ad: "Arduino Nano ESP32 (deneysel)"
+    destek: deneysel
+    mimari: esp
+    cip: esp32s3
+    mantik_voltaji: 3.3
+    flash_kb: 16384
+    ram_kb: 320
+    max_ram_pct: 85
+    yetenekler: *usb_only
+    yukleme: {yontem: dfu-util, usb_kimlik: "0x2341:0x0070", reset_1200bps: false, dtr_reset: false, tarayici: false}
+    pin_bicimi: arduino
+    d_kodu: ad            # kodda D2, A0 adları kullanılır (kart GPIO numarasını kendi eşler)
+    pinler:
+      dijital_sayisi: 14
+      analog_sayisi: 8
+      analog_taban: 17
+      fixed_i2c: {sda: A4, scl: A5}
+      fixed_spi: {mosi: D11, miso: D12, sck: D13, ss: D10}
+      strapping: null     # başlıkta B0/B1 olarak çıkar; doğrulanmadı
+      usb: []
+      seri: [D0, D1]
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      adc2: null
+      pwm: hepsi
+      kesme: hepsi
+    platformio: {platform: "espressif32@6.9.0", board: arduino_nano_esp32, framework: arduino}
+
+  uno-r4-minima: &r4
+    ad: "Arduino Uno R4 Minima (deneysel)"
+    destek: deneysel
+    mimari: renesas
+    cip: ra4m1
+    mantik_voltaji: 5
+    flash_kb: 256
+    ram_kb: 32
+    max_ram_pct: 85
+    yetenekler: *usb_only
+    yukleme: {yontem: dfu-util, usb_kimlik: "0x2341:0x0069,:0x0369", reset_1200bps: true, dtr_reset: false, tarayici: false}
+    pin_bicimi: arduino
+    pinler:
+      dijital_sayisi: 14
+      analog_sayisi: 6
+      analog_taban: 14
+      fixed_i2c: {sda: A4, scl: A5}
+      fixed_spi: {mosi: D11, miso: D12, sck: D13, ss: D10}
+      strapping: []
+      usb: []
+      seri: []
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      adc2: []
+      pwm: [D3, D5, D6, D9, D10, D11]
+      kesme: [D2, D3]
+    platformio: {platform: renesas-ra, board: uno_r4_minima, framework: arduino}
+
+  uno-r4-wifi:
+    <<: *r4
+    ad: "Arduino Uno R4 WiFi (deneysel, Wi-Fi kapalı)"
+    yukleme: {yontem: bossac, reset_1200bps: true, dtr_reset: false, tarayici: false}
+    platformio: {platform: renesas-ra, board: uno_r4_wifi, framework: arduino}
+
+  nano-33-iot:
+    ad: "Arduino Nano 33 IoT (deneysel, Wi-Fi kapalı)"
+    destek: deneysel
+    mimari: samd
+    cip: samd21
+    mantik_voltaji: 3.3
+    flash_kb: 256
+    ram_kb: 32
+    max_ram_pct: 85
+    yetenekler: *usb_only
+    yukleme: {yontem: bossac, reset_1200bps: true, dtr_reset: false, tarayici: false}
+    pin_bicimi: arduino
+    pinler:
+      dijital_sayisi: 14
+      analog_sayisi: 8
+      analog_taban: 14
+      fixed_i2c: {sda: A4, scl: A5}
+      fixed_spi: {mosi: D11, miso: D12, sck: D13}
+      strapping: []
+      usb: []
+      seri: []
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      adc2: []
+      pwm: null      # doğrulanmadı
+      kesme: null    # doğrulanmadı
+    platformio: {platform: atmelsam, board: nano_33_iot, framework: arduino}
+
+  mkr-wifi-1010:
+    ad: "Arduino MKR WiFi 1010 (deneysel, Wi-Fi kapalı)"
+    destek: deneysel
+    mimari: samd
+    cip: samd21
+    mantik_voltaji: 3.3
+    flash_kb: 256
+    ram_kb: 32
+    max_ram_pct: 85
+    yetenekler: *usb_only
+    yukleme: {yontem: bossac, reset_1200bps: true, dtr_reset: false, tarayici: false}
+    pin_bicimi: arduino
+    pinler:
+      dijital_sayisi: 15
+      analog_sayisi: 7
+      analog_taban: 15
+      fixed_i2c: {sda: D11, scl: D12}
+      fixed_spi: {mosi: D8, miso: D10, sck: D9}
+      strapping: []
+      usb: []
+      seri: []
+      psram: []
+      yalniz_giris: []
+      yalniz_analog: []
+      adc2: []
+      pwm: null      # doğrulanmadı
+      kesme: null    # doğrulanmadı
+    platformio: {platform: atmelsam, board: mkrwifi1010, framework: arduino}

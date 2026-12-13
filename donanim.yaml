@@ -1,0 +1,68 @@
+# DONANIM — TEK KAYNAK. config.h, platformio.ini, şemalar, video, PDF, sipariş listesi ve
+# Windows uygulamasının proje bilgisi bu dosyadan üretilir. Elle yalnızca burası düzenlenir.
+# Bu dosya şablon örneğidir; /yeni-proje gerçek dosyayı yazınca "sablon: false" olur.
+sablon: true
+
+proje:
+  ad: "Örnek Proje"            # ekranda, panelde ve videoda görünen ad
+  kisa_ad: Sablon              # dosya ve etiket adı (version dosyasıyla aynı; boşluksuz)
+  aciklama: "LED, düğme ve küçük ekranlı örnek"
+  kullanici: yetiskin          # yetiskin | cocuk
+
+kart:
+  model: esp32s3               # scripts/kartlar.yaml içindeki anahtar
+  usb_cdc: false               # yalnızca dahili USB'li (UART çipi olmayan) ESP kartlarında true
+
+ozellikler:                    # kartta olmayan özellik denetimde hata verir
+  wifi: true
+  panel: true
+  ota: true
+  ble: false
+  klasik_bt: false
+
+guc:
+  kaynak: usb                  # usb | adaptor | pil
+  voltaj: 5
+  akim_ma: 500
+  ters_koruma: false
+
+yayin:
+  repo: ayni                   # kod reposu gizliyse: "kullanici/Ad-yayin"
+
+video:
+  ses: tr-TR-EmelNeural        # tr-TR-EmelNeural | tr-TR-AhmetNeural | yok
+  ayrinti: normal              # kisa | normal | ayrintili
+
+moduller:
+  - id: led1
+    ad: "Kırmızı LED (220 Ω dirençle)"
+    tur: led                   # led | dugme | buzzer | role | analog | i2c | ekran_oled | ekran_tft | servo | motor | hcsr04 | dijital_giris | dijital_cikis
+    pinler:
+      - {sinyal: dijital, kart_pini: 4, modul_pini: "Uzun bacak (+)", renk: kirmizi}
+      - {sinyal: gnd, kart_pini: GND, modul_pini: "Kısa bacak (−)", renk: siyah}
+
+  - id: dugme1
+    ad: "Düğme"
+    tur: dugme
+    pinler:
+      - {sinyal: dijital, kart_pini: 5, modul_pini: "1. bacak", renk: sari}
+      - {sinyal: gnd, kart_pini: GND, modul_pini: "2. bacak", renk: siyah}
+
+  - id: ekran
+    ad: "0.96 inç OLED ekran (SSD1306, I2C)"
+    tur: ekran_oled
+    surucu: ssd1306            # ssd1306 | sh1106
+    genislik: 128
+    yukseklik: 64
+    mantik_voltaji: 3.3
+    i2c: {adres: 0x3C}
+    pinler:
+      - {sinyal: guc, kart_pini: 3V3, modul_pini: VCC, renk: kirmizi}
+      - {sinyal: gnd, kart_pini: GND, modul_pini: GND, renk: siyah}
+      - {sinyal: sda, kart_pini: 8, modul_pini: SDA, renk: mavi}
+      - {sinyal: scl, kart_pini: 9, modul_pini: SCL, renk: yesil}
+
+parcalar:                      # modül dışındaki parçalar (sipariş listesine eklenir)
+  - {ad: "220 Ω direnç", adet: 1}
+  - {ad: "Breadboard ve jumper kablo seti", adet: 1}
+  - {ad: "USB veri kablosu", adet: 1, not: "şarj kablosu olmaz, veri kablosu gerekir"}

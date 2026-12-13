@@ -1,0 +1,12 @@
+# Ekranda görünen yazılar. {ad} = proje.ekran_adi (yoksa proje.ad), {surum} = X.Y.Z
+# check_text.py: her yazı ekrana sığmalı ve fonttaki karakterlerden oluşmalı.
+acilis: "{ad}"
+surum: "v{surum}"
+kutup: "Pili en son tak!"
+kutup2: "+ ve - yönüne bak"
+hazir: "Hazır"
+test: "Donanım testi"
+wifi_kur: "Wi-Fi kurulumu"
+wifi_bagli: "Wi-Fi bağlı"
+yeni_surum: "Yeni sürüm var"
+guncelleniyor: "Güncelleniyor"

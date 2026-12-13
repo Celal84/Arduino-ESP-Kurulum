@@ -1,14 +1,12 @@
-node_modules/
+.pio/
+out/
+build/
 dist/
-dist-native/
-*.keystore
-*.jks
-keystore.properties
-android/app/build/
-android/build/
-android/.gradle/
-android/local.properties
-android/app/src/main/assets/public/
-android/capacitor-cordova-android-plugins/
-.DS_Store
-android/.kotlin/
+__pycache__/
+.pytest_cache/
+*.pyc
+build.log
+# üretilen dosyalar (scripts/uret.py yazar)
+platformio.ini
+firmware/src/uretilen/
+firmware/partitions.csv
