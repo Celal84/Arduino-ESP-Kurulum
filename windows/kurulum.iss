@@ -4,7 +4,7 @@
 #define ExeAdi KisaAd + "_v" + Surum + ".exe"
 
 [Setup]
-AppId={{#AppKimlik}
+AppId={{{#AppKimlik}}
 AppName={#UygAd}
 AppVersion={#Surum}
 AppPublisher={#UygAd}
