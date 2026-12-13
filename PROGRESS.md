@@ -110,8 +110,13 @@ main'e push (run 49112468986): yalnızca "Testler ve karar" çalıştı; derleme
 - Actions sınaması (runs 49121073632 S3, 49121477922 Uno): setup üretildi → sessiz kuruldu → kurulan exe `--selftest` 0 → Başlat menüsü kısayolu var → kaldırma tamam. Manifest SHA256 + adres tutuyor.
 - Kurulum sihirbazının ekranları (elle tıklayarak kurulum) gerçek masaüstünde DENENMEDİ.
 
-### Bekleyen temizlik
-- `test/e2e-smoke` dalı ile `smoke-s3` ve `smoke-uno` prerelease'leri kullanıcı deneyebilsin diye BIRAKILDI; kullanıcı "sil" deyince silinecek.
+### Yayınlanan örnek sürüm ✅
+- `OrnekS3_v0.1.0` (normal release, "Latest"; run 49122744965): `tests/ornekler/ornek-s3.yaml` (ESP32-S3 + LED GPIO4 + düğme GPIO5), `workflow_dispatch` ile `prerelease=false`.
+- `releases/latest/download/manifest.json` 200 dönüyor; video ve kılavuz adresleri 200; kurulum dosyası SHA256 tutuyor.
+- Uygulama düzeltmesi: yayınlanmış sürüm yokken (404) artık "İnternet yok" yerine "Henüz yayınlanmış sürüm yok" yazıyor.
+- Temizlik: `smoke-s3`, `smoke-uno` release/etiketleri ve `test/e2e-smoke` dalı silindi. main `sablon: true`.
+- `gh-pages` dalı (tarayıcıdan yükleme sayfası) ilk kez itildi; GitHub Pages ayarı henüz AÇILMADI.
+- Yeni örnek sürümü yayınlamak için: `version` dosyasını artır, sonra aynı dispatch'i yeni etiketle çalıştır.
 
 ### Repo durumu
 - Repo AÇIK ve template olarak işaretli (kullanıcı onayıyla). Eski sınav uygulamasının kodu ilk commit'te (git geçmişinde) duruyor.
