@@ -95,11 +95,14 @@ def kurulum_sina(setup: Path, exe_adi: str, out: Path) -> int:
     kurulu = hedef / exe_adi
     rapor = out / "selftest-kurulum.txt"
     kod = subprocess.run([str(kurulu), "--selftest", "--rapor", str(rapor)], timeout=300).returncode if kurulu.exists() else 1
-    kisayol = list((Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs").glob("*.lnk"))
-    print(f"Kurulan exe: {'var' if kurulu.exists() else 'YOK'} · --selftest: {kod} · Başlat menüsü kısayolu: {len(kisayol)}")
+    u = json.loads((out / "ustveri.json").read_text(encoding="utf-8"))
+    kisayol = (Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / f"{u['proje_adi']}.lnk").exists()
+    print(f"Kurulan exe: {'var' if kurulu.exists() else 'YOK'} · --selftest: {kod} · Başlat menüsü kısayolu: {'var' if kisayol else 'YOK'}")
     kaldir = next(iter(hedef.glob("unins*.exe")), None)
     if kaldir:
         subprocess.run([str(kaldir), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"], check=False, timeout=300)
+    kaldirildi = not kurulu.exists()
+    print(f"Kaldırma: {'tamam' if kaldirildi else 'exe duruyor'}")
     return 0 if kod == 0 and kisayol else 1
 
 
