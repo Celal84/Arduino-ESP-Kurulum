@@ -103,5 +103,15 @@ main'e push (run 49112468986): yalnızca "Testler ve karar" çalıştı; derleme
 - Uygulamanın kendini güncellemesi (`--old-exe`), GitHub Pages / ESP Web Tools adımı ve gizli repo → `Ad-yayin` aktarımı (`PUBLISH_TOKEN`) yalnızca birim testle ya da hiç sınanmadı (prerelease'te Pages adımı atlanır).
 - bossac ve dfu-util gömülü exe paketlemesi çalıştırılmadı (yalnızca esptool ve avrdude paketlendi).
 
+### Kurulum dosyası (setup.exe) ✅ — sonradan eklendi
+- `windows/kurulum.iss` (Inno Setup, Türkçe): `Ad_vX.Y.Z_setup.exe`; yönetici izni istemez, `%LOCALAPPDATA%\Programs\<Ad>` altına kurar, Başlat menüsü + isteğe bağlı masaüstü kısayolu.
+- Taşınabilir `Ad_vX.Y.Z.exe` duruyor (uygulamanın kendini güncellemesi bunu indirir); güncelleme sonrası kısayollar yeni exe'ye çevrilir (`kisayollari_guncelle`, gerçek masaüstünde DENENMEDİ).
+- Manifestte `dosyalar.kurulum`; release notu, PDF, video metni ve web yükleme sayfası kurulum dosyasını önerir.
+- Actions sınaması (runs 49121073632 S3, 49121477922 Uno): setup üretildi → sessiz kuruldu → kurulan exe `--selftest` 0 → Başlat menüsü kısayolu var → kaldırma tamam. Manifest SHA256 + adres tutuyor.
+- Kurulum sihirbazının ekranları (elle tıklayarak kurulum) gerçek masaüstünde DENENMEDİ.
+
+### Bekleyen temizlik
+- `test/e2e-smoke` dalı ile `smoke-s3` ve `smoke-uno` prerelease'leri kullanıcı deneyebilsin diye BIRAKILDI; kullanıcı "sil" deyince silinecek.
+
 ### Repo durumu
 - Repo AÇIK ve template olarak işaretli (kullanıcı onayıyla). Eski sınav uygulamasının kodu ilk commit'te (git geçmişinde) duruyor.
