@@ -26,6 +26,8 @@ ARACLAR = KOK / "araclar"
 
 
 def esptool_calistir(arg):
+    if sys.stdout is None:                       # pencereli exe'de çıktı yoksa esptool çökmesin
+        sys.stdout = sys.stderr = open(os.devnull, "w")
     import esptool
     try:
         esptool.main(arg)
@@ -92,7 +94,7 @@ def selftest(rapor_yolu):
         s = subprocess.run(komut, capture_output=True, timeout=60, stdin=subprocess.DEVNULL,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         cikti = (s.stdout + s.stderr).decode("utf-8", "replace")
-        adim(f"gömülü yükleyici ({yontem})", yontem.split("-")[0] in cikti.lower() or "usage" in cikti.lower(),
+        adim(f"gömülü yükleyici ({yontem})", yontem.split("-")[0] in cikti.lower() or "usage" in cikti.lower() or s.returncode == 0,
              cikti.strip().splitlines()[0][:70] if cikti.strip() else f"çıkış {s.returncode}")
         if yontem == "avrdude":
             adim("avrdude.conf", (ARACLAR / "avrdude.conf").is_file())

@@ -1,0 +1,6 @@
+pyserial>=3.5
+segno>=1.6
+pywebview>=5.2
+pyinstaller>=6.10
+platformio>=6.1
+esptool>=4.8,<5

@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""paketle-windows aşaması (Windows runner): PyInstaller tek dosya exe.
+Yazılım dosyaları ve proje üstverisi exe'nin İÇİNE gömülür (ilk kurulum internetsiz çalışsın); video ve PDF gömülmez.
+Yalnızca o kartın yükleyicisi gömülür: esptool (--collect-all) YA DA avrdude + avrdude.conf YA DA bossac YA DA dfu-util
+(Windows sürümleri PlatformIO araç paketinden indirilir). Sonunda exe --selftest ile sınanır.
+Kullanım: python scripts/paketle_windows.py [out klasörü]"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parent.parent
+UYG = KOK / "windows" / "app"
+ARAC_PAKETI = {"avrdude": ["tool-avrdude"], "bossac": ["tool-bossac"], "dfu-util": ["tool-dfuutil-arduino", "tool-dfuutil"]}
+
+
+def arac_indir(yontem: str, hedef: Path):
+    """PlatformIO araç paketini indirir, çalıştırılabilir dosyayı ve yanındakileri hedefe kopyalar."""
+    hedef.mkdir(parents=True, exist_ok=True)
+    cekirdek = Path(os.environ.get("PLATFORMIO_CORE_DIR", Path.home() / ".platformio")) / "packages"
+    for paket in ARAC_PAKETI[yontem]:
+        subprocess.run([sys.executable, "-m", "platformio", "pkg", "install", "-g", "-t", f"platformio/{paket}"], check=False)
+        exe = next(iter((cekirdek / paket).rglob(f"{yontem}.exe")), None) if (cekirdek / paket).exists() else None
+        if exe:
+            for f in exe.parent.iterdir():
+                if f.is_file() and f.suffix.lower() in (".exe", ".dll", ".conf"):
+                    shutil.copyfile(f, hedef / f.name)
+            conf = next(iter((cekirdek / paket).rglob("avrdude.conf")), None)
+            if conf:
+                shutil.copyfile(conf, hedef / "avrdude.conf")
+            return
+    raise SystemExit(f"HATA: {yontem} Windows aracı indirilemedi.")
+
+
+def paketle(out: Path):
+    u = json.loads((out / "ustveri.json").read_text(encoding="utf-8"))
+    yontem, ad = u["kart"]["yukleme"]["yontem"], f"{u['ad']}_v{u['surum']}"
+    yapi = KOK / "build" / "win"
+    shutil.rmtree(yapi, ignore_errors=True)
+    gomulu = yapi / "gomulu"
+    gomulu.mkdir(parents=True)
+    shutil.copyfile(out / "ustveri.json", gomulu / "ustveri.json")
+    for dosya in u["dosyalar"].values():
+        shutil.copyfile(out / dosya, gomulu / dosya)
+    veri = lambda kaynak, hedef: f"{kaynak}{os.pathsep}{hedef}"  # noqa: E731
+    komut = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onefile", "--windowed", "--name", ad,
+             "--distpath", str(yapi / "dist"), "--workpath", str(yapi / "work"), "--specpath", str(yapi),
+             "--paths", str(UYG), "--collect-all", "webview", "--collect-all", "pythonnet", "--collect-all", "clr_loader",
+             "--hidden-import", "serial.tools.list_ports_windows", "--hidden-import", "segno",
+             "--add-data", veri(UYG / "web", "web"), "--add-data", veri(KOK / "ui" / "shared", "shared"),
+             "--add-data", veri(gomulu, "gomulu"), "--add-data", veri(UYG / "demo", "demo")]
+    if yontem == "esptool":
+        komut += ["--collect-all", "esptool"]
+    else:
+        araclar = yapi / "araclar"
+        arac_indir(yontem, araclar)
+        for f in araclar.iterdir():
+            komut += ["--add-data" if f.suffix == ".conf" else "--add-binary", veri(f, "araclar")]
+    subprocess.run(komut + [str(UYG / "fabrika_app.py")], check=True)
+    exe = out / f"{ad}.exe"
+    shutil.copyfile(yapi / "dist" / f"{ad}.exe", exe)
+    ozet = hashlib.sha256(exe.read_bytes()).hexdigest()
+    (out / f"{ad}.exe.sha256").write_text(f"{ozet}  {ad}.exe\n", encoding="utf-8")
+    print(f"Paketlendi: {exe.name} · {exe.stat().st_size // 1024} KB · sha256 {ozet[:16]}…")
+    return exe
+
+
+def selftest(exe: Path, out: Path) -> int:
+    rapor = out / "selftest.txt"
+    kod = subprocess.run([str(exe), "--selftest", "--rapor", str(rapor)], timeout=300).returncode
+    print(rapor.read_text(encoding="utf-8") if rapor.exists() else "(rapor yok)")
+    print(f"--selftest çıkış kodu: {kod}")
+    return kod
+
+
+if __name__ == "__main__":
+    cikti = Path(sys.argv[1] if len(sys.argv) > 1 else KOK / "out").resolve()
+    sys.exit(selftest(paketle(cikti), cikti))

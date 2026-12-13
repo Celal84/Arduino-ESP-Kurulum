@@ -1,0 +1,4 @@
+pyyaml>=6
+pytest>=8
+pyserial>=3.5
+segno>=1.6

@@ -1,0 +1,255 @@
+# Fabrika hattı.
+#   Her push: denetimler + derleme (docs/** ve *.md değişikliklerinde tetiklenmez).
+#   ŞABLON KORUMASI: donanim.yaml yoksa ya da "sablon: true" ise yalnızca pytest çalışır; derleme ve release yok.
+#   Release: version dosyasındaki sürümün etiketi (Ad_vX.Y.Z) henüz yoksa ve her şey geçtiyse alınır.
+#   3 aşama: derle-firmware → (uret-medya ‖ paketle-windows) → yayinla
+name: Fabrika
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+    inputs:
+      dal:
+        description: "Dal (boş = seçili dal)"
+        default: ""
+      prerelease:
+        description: "Test release'i (prerelease)"
+        type: boolean
+        default: true
+      project_config:
+        description: "Hangi donanim.yaml"
+        default: "donanim.yaml"
+      etiket:
+        description: "Etiket adı (boş = version dosyasındaki Ad_vX.Y.Z)"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: fabrika-${{ github.ref }}-${{ inputs.etiket }}
+  cancel-in-progress: false
+env:
+  DONANIM: ${{ inputs.project_config || 'donanim.yaml' }}
+  ETIKET: ${{ inputs.etiket }}
+  PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease }}
+  DAL: ${{ inputs.dal || github.ref }}
+
+jobs:
+  karar:
+    name: Testler ve karar
+    runs-on: ubuntu-latest
+    outputs:
+      sablon: ${{ steps.k.outputs.sablon }}
+      release: ${{ steps.k.outputs.release }}
+      etiket: ${{ steps.k.outputs.etiket }}
+      taban: ${{ steps.k.outputs.taban }}
+      prerelease: ${{ steps.k.outputs.prerelease }}
+      yontem: ${{ steps.k.outputs.yontem }}
+      yayin_repo: ${{ steps.k.outputs.yayin_repo }}
+      ayri_yayin: ${{ steps.k.outputs.ayri_yayin }}
+      web_yukleme: ${{ steps.k.outputs.web_yukleme }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DAL }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -q -r requirements.txt
+      - name: Şablon testleri (pytest)
+        run: python -m pytest -q tests
+      - id: k
+        name: Karar
+        run: python scripts/karar.py
+      - name: Özet
+        run: |
+          if [ "${{ steps.k.outputs.sablon }}" = "true" ]; then
+            echo "### Şablon koruması: yalnızca testler çalıştı (derleme ve release yok)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### ${{ steps.k.outputs.etiket }} · release: ${{ steps.k.outputs.release }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  derle-firmware:
+    name: 1 · Derle (firmware)
+    needs: karar
+    if: needs.karar.outputs.sablon == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DAL }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ needs.karar.outputs.yontem }}-${{ hashFiles('scripts/kartlar.yaml', env.DONANIM) }}
+          restore-keys: pio-${{ needs.karar.outputs.yontem }}-
+      - run: pip install -q platformio pyyaml
+      - name: Denetimler
+        run: |
+          python scripts/check_donanim.py "$DONANIM"
+          python scripts/check_text.py "$DONANIM"
+          python scripts/uret.py "$DONANIM" --repo "$GITHUB_REPOSITORY"
+      - name: Derle
+        run: |
+          set -o pipefail
+          pio run 2>&1 | tee build.log
+      - name: Boyut denetimi ve çıktılar
+        run: |
+          python scripts/check_size.py build.log "$DONANIM" | tee -a "$GITHUB_STEP_SUMMARY"
+          python scripts/topla.py "$DONANIM" --repo "$GITHUB_REPOSITORY"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yazilim
+          path: out/
+          retention-days: 7
+
+  uret-medya:
+    name: 2a · Medya (ekran görüntüleri, video, PDF)
+    needs: [karar, derle-firmware]
+    if: needs.karar.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DAL }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements-medya.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: yazilim
+          path: out
+      - name: Font ve araçlar
+        run: |
+          fc-list | grep -qi "DejaVuSans.ttf" || { sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core; }
+          pip install -q -r scripts/requirements-medya.txt
+          python scripts/check_font.py out/font-ornegi.png
+      - name: Ekran görüntüleri (Playwright, --demo)
+        run: |
+          mkdir -p windows/app/gomulu && cp out/ustveri.json windows/app/gomulu/
+          python scripts/ekran_al.py out/ekranlar
+      - name: Senaryo, video ve PDF
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python scripts/senaryo.py "$DONANIM" out/senaryo.yaml
+          python scripts/make_video.py "$DONANIM" out --ekranlar out/ekranlar
+          python scripts/make_pdf.py "$DONANIM" out --ekranlar out/ekranlar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medya
+          retention-days: 7
+          path: |
+            out/*.mp4
+            out/*.srt
+            out/*.pdf
+            out/medya_notu.txt
+            out/senaryo.yaml
+            out/font-ornegi.png
+            out/ekranlar/
+
+  paketle-windows:
+    name: 2b · Windows uygulaması
+    needs: [karar, derle-firmware]
+    if: needs.karar.outputs.release == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DAL }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: windows/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: yazilim
+          path: out
+      - run: pip install -q -r windows/requirements.txt
+      - name: Paketle ve --selftest
+        run: python scripts/paketle_windows.py out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uygulama
+          retention-days: 7
+          path: |
+            out/*.exe
+            out/*.exe.sha256
+            out/selftest.txt
+
+  yayinla:
+    name: 3 · Yayınla
+    needs: [karar, derle-firmware, uret-medya, paketle-windows]
+    if: needs.karar.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    env:
+      ETIKET: ${{ needs.karar.outputs.etiket }}
+      YAYIN_REPO: ${{ needs.karar.outputs.yayin_repo }}
+      AYRI: ${{ needs.karar.outputs.ayri_yayin }}
+      PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DAL }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Yayın reposu yetkisi
+        if: env.AYRI == 'true'
+        run: |
+          if [ -z "$PUBLISH_TOKEN" ]; then
+            echo "::error::Kod reposu gizli: dosyalar '$YAYIN_REPO' reposuna gidecek ama PUBLISH_TOKEN secret'ı yok. Repo → Settings → Secrets and variables → Actions → New repository secret: adı PUBLISH_TOKEN, değeri yalnızca '$YAYIN_REPO' için 'Contents: Read and write' yetkili bir token."
+            exit 1
+          fi
+      - name: SHA256 ve manifest.json
+        run: |
+          python scripts/manifest.py out --etiket "$ETIKET" --yayin-repo "$YAYIN_REPO" --site _site
+          cat out/manifest.json
+      - name: Release (kod reposu)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          EK=""; [ "${{ needs.karar.outputs.prerelease }}" = "true" ] && EK="--prerelease"
+          DOSYALAR=$(ls out/*.bin out/*.hex out/*.exe out/*.exe.sha256 out/*.mp4 out/*.srt out/*.pdf out/manifest.json 2>/dev/null)
+          gh release create "$ETIKET" $DOSYALAR --target "$SHA" --title "$ETIKET" --notes-file out/release_notu.md $EK
+      - name: Release (açık yayın reposu)
+        if: env.AYRI == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+        run: |
+          EK=""; [ "${{ needs.karar.outputs.prerelease }}" = "true" ] && EK="--prerelease"
+          DOSYALAR=$(ls out/*.bin out/*.hex out/*.exe out/*.exe.sha256 out/*.mp4 out/*.srt out/*.pdf out/manifest.json 2>/dev/null)
+          gh release create "$ETIKET" $DOSYALAR -R "$YAYIN_REPO" --title "$ETIKET" --notes-file out/release_notu.md $EK
+      - name: Tarayıcıdan yükleme sayfası (GitHub Pages, gh-pages dalı)
+        if: needs.karar.outputs.web_yukleme == 'true' && needs.karar.outputs.prerelease == 'false'
+        env:
+          GH_TOKEN: ${{ env.AYRI == 'true' && secrets.PUBLISH_TOKEN || github.token }}
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "$ETIKET"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${YAYIN_REPO}.git" gh-pages
+      - name: Özet
+        run: |
+          {
+            echo "### Yayınlandı: $ETIKET"
+            echo "Manifest: https://github.com/$YAYIN_REPO/releases/latest/download/manifest.json"
+            cat out/release_notu.md
+          } >> "$GITHUB_STEP_SUMMARY"
