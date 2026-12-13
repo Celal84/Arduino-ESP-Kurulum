@@ -35,6 +35,7 @@ env:
   ETIKET: ${{ inputs.etiket }}
   PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease }}
   DAL: ${{ inputs.dal || github.ref }}
+  PYTHONUTF8: "1"
 
 jobs:
   karar:

@@ -110,6 +110,7 @@ def html(d, ekranlar: Path) -> str:
 
 def uret(donanim_yolu, cikti: Path, ekranlar: Path, taban_ad: str | None = None):
     from playwright.sync_api import sync_playwright
+    cikti, ekranlar = Path(cikti).resolve(), Path(ekranlar).resolve()
     d = donanim_oku(donanim_yolu)
     taban_ad = taban_ad or f"{d['proje']['kisa_ad']}_v{senaryo(d)['surum']}"
     hedef = cikti / f"{taban_ad}_kilavuz.pdf"

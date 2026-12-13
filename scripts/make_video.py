@@ -132,6 +132,7 @@ def altyazi(sahneler, sureler) -> str:
 
 
 def uret(donanim_yolu, cikti: Path, ekranlar: Path, taban_ad: str | None = None):
+    cikti, ekranlar = Path(cikti).resolve(), Path(ekranlar).resolve()
     d = donanim_oku(donanim_yolu)
     profil = kart_profili(d["kart"]["model"])
     sen = senaryo(d)
