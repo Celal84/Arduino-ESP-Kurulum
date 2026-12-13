@@ -78,3 +78,30 @@ Destek dışına alınan deneysel kart yok. Deneysel kartlarda yükleme (dfu-uti
 
 ### Şablon koruması ✅
 main'e push (run 49112468986): yalnızca "Testler ve karar" çalıştı; derleme, medya, Windows ve yayın atlandı.
+
+### Yerel testler ✅ (pytest, 58 test; Actions'ta her push'ta çalışır)
+- Sahte donanimlar: ekranlı S3 (check_text), hatalı S3 (ADC2 + PSRAM + 5V modül doğrudan pine), hatalı klasik ESP32 (GPIO34'e LED), hatalı Uno (pin 0-1, D4/D5'e I2C, dönüştürücüsüz 3V3 modül), "5V'a dayanıklı" modül (alarm yok), destek dışı kart reddi.
+- Factory her ESP'de 0x0'a; ESP güncelleme komutu otadata + app0'ı manifestteki adreslere birlikte yazıyor, NVS'e dokunmuyor; Uno'da Wi-Fi/OTA üretilmiyor; çekirdek kodda String/ArduinoJson yok.
+- Seri port (sahte port): tarama port açmıyor; periyodik VER yok; yükleme öncesi açık bağlantı kapanıyor.
+- Güncelleme (sahte manifest): yeni sürüm → kutu; aynı sürüm → sessiz; ağ yok/zaman aşımı → sessiz ve arayüz gecikmiyor; SHA256 tutmuyor → yükleme yok; "Sonra" → aynı oturumda tekrar yok; video/PDF manifest adresini açıyor.
+- ESP kod incelemesi (testle): panel firmware içinde gömülü ve LittleFS'ten bağımsız; OTA sertifika paketini kullanıyor, SHA256 doğruluyor, indirmeyi ayrı görevde başlatıyor. **Kartta denenmedi.**
+
+### Uçtan uca (test/e2e-smoke dalı, workflow_dispatch, prerelease) ✅
+| Deneme | Run | Aşamalar | Release dosyaları | Manifest SHA256 + adres | exe --selftest |
+|---|---|---|---|---|---|
+| (a) ESP32-S3 + LED + düğme, etiket `smoke-s3` | 49115178118 | karar → derle → medya ‖ Windows → yayın: hepsi ✅ | .bin, _factory.bin, boot_app0.bin, .exe, .mp4, .srt, _kilavuz.pdf, manifest.json | 7/7 tutuyor | 0 (esptool 4.14.0) |
+| (b) Arduino Uno + LED + düğme, etiket `smoke-uno` | 49114375380 | hepsi ✅ | .hex, .exe, .mp4, .srt, _kilavuz.pdf, manifest.json | 5/5 tutuyor | 0 (avrdude + avrdude.conf) |
+
+- S3 factory imajı incelendi: bootloader 0x0, boot_app0 0xe000, uygulama 0x10000 (manifestteki adreslerle aynı).
+- Video: sesli (edge-tts), S3 16 sahne, Uno 14 sahne (~166 sn). Font denetimi 0 hata.
+- Ekran görüntüleri artifact'tan indirildi ve tek tek bakıldı; bulunan taşma (uzun kart adı port değerini kırpıyordu) düzeltildi. Örnekler: `docs/ekranlar/`.
+- Temizlik: `test/e2e-smoke` dalı, `smoke-s3` ve `smoke-uno` release'leri ve etiketleri silindi; main `sablon: true`.
+
+### Denenmeyenler (açıkça)
+- Hiçbir kartta gerçek donanımla deneme yapılmadı: yükleme, seri menü, Wi-Fi kurulumu, panel, OTA, geri dönüş (rollback), ekran sürücüleri.
+- Windows exe'nin penceresi (WebView2) gerçek masaüstünde açılmadı; yalnızca `--selftest` ve tarayıcıda aynı arayüz sınandı.
+- Uygulamanın kendini güncellemesi (`--old-exe`), GitHub Pages / ESP Web Tools adımı ve gizli repo → `Ad-yayin` aktarımı (`PUBLISH_TOKEN`) yalnızca birim testle ya da hiç sınanmadı (prerelease'te Pages adımı atlanır).
+- bossac ve dfu-util gömülü exe paketlemesi çalıştırılmadı (yalnızca esptool ve avrdude paketlendi).
+
+### Açık konu
+- Repo GİZLİ kaldı (açık yapma adımı engellendi). Eski sınav uygulamasının kodu git geçmişinde duruyor; repo açılırsa o da görünür olur. Template işareti de henüz konmadı.
