@@ -226,7 +226,7 @@ jobs:
         run: |
           SHA=$(git rev-parse HEAD)
           EK=""; [ "${{ needs.karar.outputs.prerelease }}" = "true" ] && EK="--prerelease"
-          DOSYALAR=$(ls out/*.bin out/*.hex out/*.exe out/*.exe.sha256 out/*.mp4 out/*.srt out/*.pdf out/manifest.json 2>/dev/null)
+          DOSYALAR=$(ls out/*.bin out/*.hex out/*.exe out/*.exe.sha256 out/*.mp4 out/*.srt out/*.pdf out/manifest.json 2>/dev/null || true)
           gh release create "$ETIKET" $DOSYALAR --target "$SHA" --title "$ETIKET" --notes-file out/release_notu.md $EK
       - name: Release (açık yayın reposu)
         if: env.AYRI == 'true'
@@ -234,7 +234,7 @@ jobs:
           GH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
         run: |
           EK=""; [ "${{ needs.karar.outputs.prerelease }}" = "true" ] && EK="--prerelease"
-          DOSYALAR=$(ls out/*.bin out/*.hex out/*.exe out/*.exe.sha256 out/*.mp4 out/*.srt out/*.pdf out/manifest.json 2>/dev/null)
+          DOSYALAR=$(ls out/*.bin out/*.hex out/*.exe out/*.exe.sha256 out/*.mp4 out/*.srt out/*.pdf out/manifest.json 2>/dev/null || true)
           gh release create "$ETIKET" $DOSYALAR -R "$YAYIN_REPO" --title "$ETIKET" --notes-file out/release_notu.md $EK
       - name: Tarayıcıdan yükleme sayfası (GitHub Pages, gh-pages dalı)
         if: needs.karar.outputs.web_yukleme == 'true' && needs.karar.outputs.prerelease == 'false'
