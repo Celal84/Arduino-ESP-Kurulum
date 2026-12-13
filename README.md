@@ -5,7 +5,7 @@ Projeyi serbestçe anlatırsın; sırayla şunlar üretilir:
 
 1. **Montaj ve eğitim videosu** + A4 PDF kılavuz (kablo kablo şema, sipariş listesi, uyarılar)
 2. **İlk yazılım** (firmware v0.1.0): donanım testi, seri menü; Wi-Fi'lı kartta kurulum ağı, web paneli, OTA
-3. **Windows uygulaması** (`Ad_vX.Y.Z.exe`): iOS Ayarlar düzeninde; yükleme, güncelleme, test
+3. **Windows uygulaması** (`Ad_vX.Y.Z_setup.exe` kurulum dosyası + taşınabilir `Ad_vX.Y.Z.exe`): iOS Ayarlar düzeninde; yükleme, güncelleme, test
 4. **GitHub release**: yazılım dosyaları, uygulama, video, PDF ve `manifest.json`
 
 Derleme bilgisayarında değil, **GitHub Actions**'ta yapılır.
@@ -14,7 +14,7 @@ Derleme bilgisayarında değil, **GitHub Actions**'ta yapılır.
 1. GitHub'da bu repoda **Use this template → Create a new repository** de.
 2. Yeni repoyu Claude Code'da aç, `/yeni-proje` yaz ve projeni anlat (kart, modüller, ne yapacağı).
 3. Sorulan birkaç çoktan seçmeli soruyu yanıtla; gerisi kendiliğinden ilerler.
-4. Release çıkınca `Ad_vX.Y.Z.exe`'yi indir, kartı USB ile tak, **Yükle**'ye bas.
+4. Release çıkınca `Ad_vX.Y.Z_setup.exe`'yi indirip kur, kartı USB ile tak, **Yükle**'ye bas.
 5. Yeni sürüm için değişikliği anlat; plan (`docs/plan-vX.Y.md`) gelir, "yayınla" deyince sürüm çıkar.
 
 ## Desteklenen kartlar

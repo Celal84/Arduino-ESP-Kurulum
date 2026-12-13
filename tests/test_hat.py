@@ -47,7 +47,7 @@ def out_hazirla(tmp_path, yol):
     u = topla.ustveri(donanim_oku(yol), "Celal84/Kod")
     (tmp_path / "ustveri.json").write_text(json.dumps(u, ensure_ascii=False), encoding="utf-8")
     taban = f"{u['ad']}_v{u['surum']}"
-    for ad in [*u["dosyalar"].values(), f"{taban}.exe", f"{taban}.mp4", f"{taban}.srt", f"{taban}_kilavuz.pdf"]:
+    for ad in [*u["dosyalar"].values(), f"{taban}.exe", f"{taban}_setup.exe", f"{taban}.mp4", f"{taban}.srt", f"{taban}_kilavuz.pdf"]:
         (tmp_path / ad).write_bytes(ad.encode() * 3)
     return u
 
@@ -55,7 +55,8 @@ def out_hazirla(tmp_path, yol):
 def test_manifest_sha256_ve_adresler(tmp_path):
     u = out_hazirla(tmp_path, S3)
     m = manifest.uret(tmp_path, "smoke-s3", "Celal84/Yayin", "2026-01-01T00:00:00Z")
-    assert set(m["dosyalar"]) == {"yazilim", "factory", "boot_app0", "uygulama", "video", "altyazi", "kilavuz"}
+    assert set(m["dosyalar"]) == {"yazilim", "factory", "boot_app0", "uygulama", "kurulum", "video", "altyazi", "kilavuz"}
+    assert m["dosyalar"]["kurulum"]["ad"] == "SmokeS3_v0.1.0_setup.exe" and m["dosyalar"]["uygulama"]["ad"] == "SmokeS3_v0.1.0.exe"
     for b in m["dosyalar"].values():
         assert b["url"] == f"https://github.com/Celal84/Yayin/releases/download/smoke-s3/{b['ad']}"
         assert b["sha256"] == hashlib.sha256((tmp_path / b["ad"]).read_bytes()).hexdigest()

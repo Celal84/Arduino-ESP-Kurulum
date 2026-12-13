@@ -149,6 +149,8 @@ def main(argv=None):
     url = adres(sunucu, uyg)
     if n.old_exe:                                # kendini güncelleme: eski süreç kapansın, sonra taşımayı öner
         def eski():
+            if DONUK:
+                gun.kisayollari_guncelle(Path(n.old_exe), Path(sys.executable))
             if not n.old_pid or gun.surec_bekle(n.old_pid, 5.0):
                 uyg._degistir(eski_exe=n.old_exe)
         threading.Thread(target=eski, daemon=True).start()

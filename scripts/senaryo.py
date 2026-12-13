@@ -71,8 +71,8 @@ def senaryo(d: dict, surum: str | None = None) -> dict:
         satirlar.append("Motor/servo: ayrı besleme, GND ortak")
     sahne("Güç", "Güç ve kutup uyarıları", guc_metin, tur="uyari", satirlar=satirlar)
 
-    exe = f"{d['proje']['kisa_ad']}_v{surum}.exe"
-    sahne("Yükleme", "Uygulamayı indir ve aç", f"Bilgisayarda {exe} dosyasını indir ve çalıştır. Kurulum gerektirmez. "
+    exe = f"{d['proje']['kisa_ad']}_v{surum}_setup.exe"
+    sahne("Yükleme", "Uygulamayı kur ve aç", f"Bilgisayarda {exe} dosyasını indir ve çalıştır; uygulama kurulur ve açılır. "
           "Windows uyarı gösterirse Ek bilgi, sonra Yine de çalıştır de.", tur="ekran", dosya="ana-acik.png")
     sahne("Yükleme", "Kartı tak", "Kartı USB veri kablosuyla bilgisayara tak. Cihaz bölümünde port görünür. Görünmüyorsa "
           "kablon yalnızca şarj kablosu olabilir.", tur="ekran", dosya="cihaz-acik.png")

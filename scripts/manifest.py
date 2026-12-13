@@ -41,7 +41,7 @@ def uret(out: Path, etiket: str, yayin_repo: str, tarih: str | None = None):
     taban_url = f"https://github.com/{yayin_repo}/releases/download/{etiket}/"
     taban = f"{u['ad']}_v{u['surum']}"
     adaylar = dict(u["dosyalar"])
-    adaylar.update({"uygulama": f"{taban}.exe", "video": f"{taban}.mp4", "altyazi": f"{taban}.srt", "kilavuz": f"{taban}_kilavuz.pdf"})
+    adaylar.update({"uygulama": f"{taban}.exe", "kurulum": f"{taban}_setup.exe", "video": f"{taban}.mp4", "altyazi": f"{taban}.srt", "kilavuz": f"{taban}_kilavuz.pdf"})
     dosyalar = {}
     for tur, ad in adaylar.items():
         yol = out / ad
@@ -81,12 +81,13 @@ def release_notu(u, m, denenecekler, out: Path) -> str:
                 "Paneldeki `Güncelle` düğmesi yeni sürümü indirip kuruyor; çöken sürümde eski sürüme dönülüyor"]
     s += [f"- [ ] {x}" for x in denenecekler + oto]
     s += ["", "## Dosyalar", "| Dosya | Ne işe yarar |", "|---|---|"]
-    acik = {"uygulama": "Windows uygulaması: yükleme, güncelleme, test (yazılım içine gömülü, internetsiz kurar)",
+    acik = {"kurulum": "**Önerilen:** Windows kurulum dosyası; uygulamayı kurar, Başlat menüsüne ve masaüstüne kısayol koyar",
+            "uygulama": "Kurulumsuz (taşınabilir) Windows uygulaması; uygulamanın kendini güncellemesi de bunu indirir",
             "factory": f"İlk kurulum, tek dosya; karta **{u.get('factory_flash_offset', '0x0')}** adresine yazılır",
             "yazilim": "Güncelleme dosyası (kablosuz güncelleme ve uygulama bunu kullanır)" if esp else "Kart yazılımı",
             "boot_app0": f"Kablodan güncellemede `otadata` ({u.get('otadata_offset')}) için; yazılım `app0` ({u.get('app0_offset')}) adresine",
             "video": "Montaj ve kurulum videosu", "altyazi": "Videonun altyazısı", "kilavuz": "A4 kurulum kılavuzu (PDF)"}
-    for tur in ("uygulama", "factory", "yazilim", "boot_app0", "video", "altyazi", "kilavuz"):
+    for tur in ("kurulum", "uygulama", "factory", "yazilim", "boot_app0", "video", "altyazi", "kilavuz"):
         if tur in d:
             s.append(f"| `{d[tur]['ad']}` | {acik[tur]} |")
     s.append("| `manifest.json` | Sürüm bilgisi ve SHA256 değerleri (cihaz ve uygulama bunu okur) |")
@@ -112,7 +113,7 @@ def web_yukleme_sitesi(out: Path, hedef: Path, m: dict):
     sablon = (KOK / "scripts" / "web_yukleme.html").read_text(encoding="utf-8")
     (hedef / "index.html").write_text(
         sablon.replace("{{AD}}", u["proje_adi"]).replace("{{SURUM}}", u["surum"]).replace("{{KART}}", u["kart"]["ad"])
-        .replace("{{EXE}}", m["dosyalar"].get("uygulama", {}).get("url", "")), encoding="utf-8")
+        .replace("{{EXE}}", (m["dosyalar"].get("kurulum") or m["dosyalar"].get("uygulama") or {}).get("url", "")), encoding="utf-8")
     (hedef / ".nojekyll").write_text("", encoding="utf-8")
 
 

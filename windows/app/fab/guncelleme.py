@@ -128,6 +128,26 @@ def surec_calisiyor(pid: int) -> bool:
         return False
 
 
+def kisayollari_guncelle(eski: Path, yeni: Path) -> bool:
+    """Kurulumla gelen Başlat menüsü / masaüstü kısayolları eski exe'yi gösteriyorsa yeni exe'ye çevirir."""
+    if os.name != "nt":
+        return False
+    import subprocess
+    betik = ("$s=New-Object -ComObject WScript.Shell;"
+             "foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){"
+             "Get-ChildItem -LiteralPath $d -Filter *.lnk -Recurse -ErrorAction SilentlyContinue|ForEach-Object{"
+             "$l=$s.CreateShortcut($_.FullName);if($l.TargetPath -ieq $env:FAB_ESKI){$l.TargetPath=$env:FAB_YENI;"
+             "$l.WorkingDirectory=(Split-Path $env:FAB_YENI);$l.Save()}}}")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", betik], timeout=30, check=False,
+                       env={**os.environ, "FAB_ESKI": str(eski), "FAB_YENI": str(yeni)},
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return True
+    except Exception as e:  # noqa: BLE001
+        gunluk.info("Kısayol güncellenemedi: %s", e)
+        return False
+
+
 def geri_donusume_tasi(yol: Path) -> bool:
     """Dosyayı geri dönüşüm kutusuna taşır (kalıcı silmez). Yalnızca Windows."""
     if os.name != "nt":

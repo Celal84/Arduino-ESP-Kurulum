@@ -70,7 +70,7 @@ def html(d, ekranlar: Path) -> str:
                 f"<figcaption>{escape(yazi)}</figcaption></figure>")
 
     s.append(f'<h2 class="sayfa-basi">4. Yazılımı yükleme (Windows uygulaması)</h2><ol>'
-             f"<li><b>{escape(kisa)}_v{sen['surum']}.exe</b> dosyasını indir ve çalıştır (kurulum gerekmez).</li>"
+             f"<li><b>{escape(kisa)}_v{sen['surum']}_setup.exe</b> dosyasını indir ve çalıştır; uygulama kurulur ve açılır.</li>"
              "<li>Kartı USB <b>veri</b> kablosuyla tak; Cihaz bölümünde port görünür.</li>"
              "<li><b>Yükle</b>'ye bas ve onayla. Yazılım uygulamanın içindedir, internet gerekmez.</li>"
              "<li>Çubuk dolunca uygulama karttaki sürümü okuyup doğrular.</li></ol>"

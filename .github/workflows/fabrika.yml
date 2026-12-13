@@ -190,6 +190,7 @@ jobs:
             out/*.exe
             out/*.exe.sha256
             out/selftest.txt
+            out/selftest-kurulum.txt
 
   yayinla:
     name: 3 · Yayınla
