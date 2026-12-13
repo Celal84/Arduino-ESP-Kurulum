@@ -103,5 +103,5 @@ main'e push (run 49112468986): yalnızca "Testler ve karar" çalıştı; derleme
 - Uygulamanın kendini güncellemesi (`--old-exe`), GitHub Pages / ESP Web Tools adımı ve gizli repo → `Ad-yayin` aktarımı (`PUBLISH_TOKEN`) yalnızca birim testle ya da hiç sınanmadı (prerelease'te Pages adımı atlanır).
 - bossac ve dfu-util gömülü exe paketlemesi çalıştırılmadı (yalnızca esptool ve avrdude paketlendi).
 
-### Açık konu
-- Repo GİZLİ kaldı (açık yapma adımı engellendi). Eski sınav uygulamasının kodu git geçmişinde duruyor; repo açılırsa o da görünür olur. Template işareti de henüz konmadı.
+### Repo durumu
+- Repo AÇIK ve template olarak işaretli (kullanıcı onayıyla). Eski sınav uygulamasının kodu ilk commit'te (git geçmişinde) duruyor.
