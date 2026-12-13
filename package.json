@@ -1,0 +1,42 @@
+{
+  "name": "pusula",
+  "private": true,
+  "version": "2.8.0",
+  "type": "module",
+  "description": "Pusula — ücretsiz sınav hazırlık uygulaması (web + Android)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:native": "vite build --mode native",
+    "preview": "vite preview",
+    "android:sync": "npm run build:native && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.8",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.4",
+    "@fontsource-variable/inter": "^5.3.0",
+    "canvas-confetti": "^1.9.4",
+    "chart.js": "^4.6.1",
+    "dexie": "^4.4.7",
+    "dompurify": "^3.4.18",
+    "katex": "^0.19.1",
+    "lucide": "^1.73.0",
+    "mammoth": "^1.13.0",
+    "marked": "^18.2.0",
+    "pdfjs-dist": "^6.5.438",
+    "ts-fsrs": "^5.4.2"
+  }
+}

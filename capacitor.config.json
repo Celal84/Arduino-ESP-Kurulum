@@ -1,0 +1,8 @@
+{
+  "appId": "app.pusula.sinav",
+  "appName": "Pusula",
+  "webDir": "dist-native",
+  "android": {
+    "backgroundColor": "#1e3a8a"
+  }
+}
