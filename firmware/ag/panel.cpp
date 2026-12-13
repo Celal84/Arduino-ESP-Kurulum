@@ -1,7 +1,7 @@
 // Web paneli: arayüz firmware'in içine gömülüdür (uretilen/panel_gz.h); LittleFS'ten bağımsızdır.
 #include "ag.h"
 #include <ArduinoJson.h>
-#include "../uretilen/panel_gz.h"
+#include "../src/uretilen/panel_gz.h"
 
 WebServer sunucu(80);
 

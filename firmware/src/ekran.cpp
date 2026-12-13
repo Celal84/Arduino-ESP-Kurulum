@@ -33,31 +33,31 @@ static const char* d_satir3;
 #define U8_TIP U8_SINIF(SSD1306, 128X64_NONAME, TAMPON)
 #endif
 #ifdef FAB_I2C_SDA
-static U8_TIP u8(U8G2_R0, U8X8_PIN_NONE, FAB_I2C_SCL, FAB_I2C_SDA);
+static U8_TIP oled(U8G2_R0, U8X8_PIN_NONE, FAB_I2C_SCL, FAB_I2C_SDA);
 #else
-static U8_TIP u8(U8G2_R0, U8X8_PIN_NONE);
+static U8_TIP oled(U8G2_R0, U8X8_PIN_NONE);
 #endif
 
 void ekran_baslat() {
-  u8.begin();
-  u8.enableUTF8Print();
-  u8.setFont(EKRAN_FONT);
+  oled.begin();
+  oled.enableUTF8Print();
+  oled.setFont(EKRAN_FONT);
   ekran_durum(F(METIN_SURUM));
 }
 void ekran_ciz(EkranCizici f) {
-  u8.firstPage();
-  do { f(); } while (u8.nextPage());
+  oled.firstPage();
+  do { f(); } while (oled.nextPage());
 }
-static void imlec(uint8_t satir) { u8.setCursor(0, (satir + 1) * EKRAN_SATIR_H - 2); }
+static void imlec(uint8_t satir) { oled.setCursor(0, (satir + 1) * EKRAN_SATIR_H - 2); }
 void ekran_yazi(uint8_t satir, const __FlashStringHelper* yazi) {
   imlec(satir);
-  u8.print(yazi);
+  oled.print(yazi);
 }
 void ekran_yazi_ram(uint8_t satir, const char* yazi) {
   imlec(satir);
-  u8.print(yazi);
+  oled.print(yazi);
 }
-void ekran_kutu(int16_t x, int16_t y, int16_t w, int16_t h) { u8.drawBox(x, y, w, h); }
+void ekran_kutu(int16_t x, int16_t y, int16_t w, int16_t h) { oled.drawBox(x, y, w, h); }
 
 #else                // ───────────── TFT (SPI, yalnızca ESP)
 #include <SPI.h>

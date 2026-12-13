@@ -19,7 +19,7 @@ def yorumsuz(yol):
 
 def test_uno_wifi_ota_parcalari_uretilmez(uno_led):
     p = uret.plan(uno_led)
-    assert "-<ag/>" in p["suzgec"]
+    assert p["suzgec"] == ["+<*>"]
     assert not any("ArduinoJson" in k for k in p["kutuphaneler"])
     assert "pio_panel" not in p["ini"] and "pio_birlestir" not in p["ini"] and "partitions" not in p["ini"]
     c = uret.config_h(p)
@@ -30,7 +30,7 @@ def test_uno_wifi_ota_parcalari_uretilmez(uno_led):
 
 def test_s3_wifi_parcalari_uretilir(ekranli_s3):
     p = uret.plan(ekranli_s3, "Celal84/Deneme")
-    assert p["suzgec"] == ["+<*>"] and "pre:scripts/pio_panel.py" in p["ini"]
+    assert p["suzgec"] == ["+<*>", "+<../ag/>"] and "pre:scripts/pio_panel.py" in p["ini"]
     c = uret.config_h(p)
     assert "#define FAB_WIFI 1" in c and "#define FAB_PSRAM 1" in c
     assert "https://github.com/Celal84/Deneme/releases/latest/download/manifest.json" in c
@@ -40,12 +40,12 @@ def test_s3_wifi_parcalari_uretilir(ekranli_s3):
 
 def test_deneysel_kartta_wifi_uretilmez():
     p = uret.plan(D("esp32c6", []))
-    assert "-<ag/>" in p["suzgec"] and p["esptool"]
+    assert p["suzgec"] == ["+<*>"] and p["esptool"]
 
 
 def test_cekirdek_kodda_string_ve_arduinojson_yok():
     """AVR'de derlenen her dosya (ag/ dışı): String sınıfı ve ArduinoJson yasak; sabit tampon + F()."""
-    dosyalar = [f for f in SRC.rglob("*") if f.suffix in (".cpp", ".h") and "ag" not in f.parts and "uretilen" not in f.parts]
+    dosyalar = [f for f in SRC.rglob("*") if f.suffix in (".cpp", ".h") and "uretilen" not in f.parts]
     assert len(dosyalar) >= 6
     for f in dosyalar:
         s = yorumsuz(f)
@@ -65,13 +65,13 @@ def test_panel_firmware_icine_gomulu_ve_littlefs_bagimsiz(tmp_path):
     html = pio_panel.tek_dosya(KOK)
     assert "<link" not in html and "src=" not in html          # tek dosya: CSS ve JS içeride
     assert "font-face" not in html                              # panelde yazı tipi gömülmez
-    panel = yorumsuz(SRC / "ag" / "panel.cpp")
+    panel = yorumsuz(KOK / "firmware" / "ag" / "panel.cpp")
     assert "PANEL_GZ" in panel and "Content-Encoding" in panel and "LittleFS" not in panel
     assert "serveStatic" not in panel
 
 
 def test_ota_kod_incelemesi():
-    s = yorumsuz(SRC / "ag" / "ota.cpp")
+    s = yorumsuz(KOK / "firmware" / "ag" / "ota.cpp")
     assert "setCACertBundle" in s and "_binary_x509_crt_bundle_start" in s       # yerleşik kök sertifika paketi
     assert "setCACert(" not in s and "setInsecure" not in s                        # tek sertifika / doğrulamasız yok
     assert s.count("HTTPC_STRICT_FOLLOW_REDIRECTS") == 2
@@ -80,7 +80,7 @@ def test_ota_kod_incelemesi():
     assert "xTaskCreate(gorev" in s                                                # indirme ayrı görevde
     assert "esp_ota_mark_app_valid_cancel_rollback" in s and "verifyRollbackLater" in s
     assert '"blocked"' in s
-    panel = yorumsuz(SRC / "ag" / "panel.cpp")
+    panel = yorumsuz(KOK / "firmware" / "ag" / "panel.cpp")
     assert "indir()" not in panel and "ota_indir_iste()" in panel                  # istek yalnızca bayrak kaldırır
 
 

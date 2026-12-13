@@ -14,7 +14,7 @@
 #include <WiFiClientSecure.h>
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
-#include "../uretilen/metinler.h"
+#include "../src/uretilen/metinler.h"
 
 extern const uint8_t kok_paket_bas[] asm("_binary_x509_crt_bundle_start");
 extern const uint8_t kok_paket_son[] asm("_binary_x509_crt_bundle_end");

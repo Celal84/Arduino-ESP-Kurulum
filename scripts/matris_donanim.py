@@ -19,7 +19,7 @@ EK = ["esp32s3-n16r8:oled", "esp32:tft", "esp32s3-n16r8:tft", "uno:oled", "esp32
 def bos_pinler(profil):
     pl = profil["pinler"]
     yasak = set()
-    for alan in ("strapping", "usb", "seri", "psram", "yalniz_giris", "yalniz_analog", "adc2"):
+    for alan in ("strapping", "usb", "seri", "psram", "yalniz_giris", "yalniz_analog"):
         yasak |= {str(x).upper() for x in (pl.get(alan) or [])}
     for alan in ("fixed_i2c", "fixed_spi", "varsayilan_i2c", "varsayilan_spi"):
         yasak |= {str(x).upper() for x in (pl.get(alan) or {}).values()}
@@ -60,6 +60,7 @@ def uret(secim: str) -> dict:
 if __name__ == "__main__":
     if sys.argv[1] == "--liste":
         k = kartlar()["kartlar"]
-        print(json.dumps([{"kart": i, "destek": k[i.split(':')[0]]["destek"]} for i in list(k) + EK]))
+        suzgec = sys.argv[2] if len(sys.argv) > 2 else ""
+        print(json.dumps([{"kart": i, "destek": k[i.split(':')[0]]["destek"]} for i in list(k) + EK if suzgec in i]))
     else:
         Path(sys.argv[2]).write_text(yaml.safe_dump(uret(sys.argv[1]), allow_unicode=True, sort_keys=False), encoding="utf-8")

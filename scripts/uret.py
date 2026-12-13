@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """donanim.yaml + kart profili → üretilen dosyalar:
   platformio.ini, firmware/partitions.csv, firmware/src/uretilen/{config.h,moduller.inc,metinler.h}
-v0.1.0 kapsamı profildeki yeteneklere göre kendiliğinden belirlenir (Wi-Fi/OTA yoksa ag/ hiç derlenmez).
+v0.1.0 kapsamı profildeki yeteneklere göre kendiliğinden belirlenir (Wi-Fi/OTA yoksa firmware/ag hiç derlenmez).
 Kullanım: python scripts/uret.py [donanim.yaml] [--repo kullanici/repo]"""
 from __future__ import annotations
 
@@ -91,9 +91,8 @@ def plan(d: dict, kod_repo: str = "kullanici/repo") -> dict:
     if profil["mimari"] == "esp" and (d["kart"].get("usb_cdc")):
         bayraklar += ["-DARDUINO_USB_MODE=1", "-DARDUINO_USB_CDC_ON_BOOT=1"]
     kutuphaneler, suzgec, betikler = [], ["+<*>"], []
-    if not oz["wifi"]:
-        suzgec.append("-<ag/>")
-    else:
+    if oz["wifi"]:                      # Wi-Fi'sız kartta firmware/ag derlemeye hiç girmez
+        suzgec.append("+<../ag/>")
         kutuphaneler.append("bblanchon/ArduinoJson@^7.2.0")
         betikler.append("pre:scripts/pio_panel.py")
     if ekran_turu == 1:

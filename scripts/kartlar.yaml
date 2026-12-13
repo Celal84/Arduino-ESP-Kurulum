@@ -178,7 +178,7 @@ kartlar:
       gecerli: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 18, 19, 20, 21]
       fixed_i2c: null
       fixed_spi: null
-      varsayilan_i2c: {sda: 8, scl: 9}
+      varsayilan_i2c: {sda: 0, scl: 1}
       varsayilan_spi: {mosi: 6, miso: 5, sck: 4}
       strapping: [2, 8, 9]
       usb: [18, 19]
