@@ -26,6 +26,7 @@ from .seri import PortMesgul, SeriYonetici
 
 gunluk = logging.getLogger("fab")
 INTERNET_YOK = "İnternet yok; bağlanınca yeniden dene."
+SURUM_YOK = "Henüz yayınlanmış sürüm yok; bu bir deneme sürümü olabilir."
 
 
 class Uygulama:
@@ -148,11 +149,12 @@ class Uygulama:
     def denetle(self, elle=False):
         """Açılışta arka planda (sessiz) ya da elle. Zaman aşımı 5 sn; hata olursa hiçbir şey gösterilmez."""
         self._degistir("guncelleme", durum="denetleniyor")
-        m = gun.manifest_al(self.u["manifest_url"], ac=self.manifest_ac)
+        neden = []
+        m = gun.manifest_al(self.u["manifest_url"], ac=self.manifest_ac, neden=neden)
         if m is None:
             self._degistir("guncelleme", durum="bos")
             if elle:
-                self.bildir(INTERNET_YOK)
+                self.bildir(SURUM_YOK if neden == ["yok"] else INTERNET_YOK)
             return None
         self.manifest = m
         self._karsilastir(kutu_iste=True, elle=elle)
@@ -316,11 +318,12 @@ class Uygulama:
             return self.tarayici_ac("http://192.168.4.1/")
         if tur == "panel":
             return self.tarayici_ac(f"http://{self.u['ad'].lower()}.local/")
+        neden = []
         if self.manifest is None:
-            self.manifest = gun.manifest_al(self.u["manifest_url"], ac=self.manifest_ac)
+            self.manifest = gun.manifest_al(self.u["manifest_url"], ac=self.manifest_ac, neden=neden)
         adres = (self.manifest or {}).get(f"{tur}_url")
         if not adres:
-            self.bildir(INTERNET_YOK if self.manifest is None else "Bu sürümde dosya yok.")
+            self.bildir("Bu sürümde dosya yok." if self.manifest else (SURUM_YOK if neden == ["yok"] else INTERNET_YOK))
             return False
         return self.tarayici_ac(adres)
 

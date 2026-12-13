@@ -23,8 +23,9 @@ def surum_tuple(s):
     return tuple(int(x) for x in re.findall(r"\d+", str(s or "0"))[:3]) or (0,)
 
 
-def manifest_al(adres, zaman_asimi=ZAMAN_ASIMI, ac=None):
-    """Manifesti döndürür; internet yoksa ya da hata olursa None (sessiz, yalnızca günlüğe yazılır)."""
+def manifest_al(adres, zaman_asimi=ZAMAN_ASIMI, ac=None, neden=None):
+    """Manifesti döndürür; internet yoksa ya da hata olursa None (sessiz, yalnızca günlüğe yazılır).
+    neden (liste) verilirse başarısızlık türü eklenir: 'yok' (henüz yayınlanmış sürüm yok, 404) | 'ag'."""
     try:
         with (ac or urllib.request.urlopen)(adres, timeout=zaman_asimi) as yanit:
             m = json.loads(yanit.read().decode("utf-8"))
@@ -33,6 +34,8 @@ def manifest_al(adres, zaman_asimi=ZAMAN_ASIMI, ac=None):
         return m
     except Exception as e:  # noqa: BLE001
         gunluk.info("Güncelleme denetimi yapılamadı: %s", e)
+        if neden is not None:
+            neden.append("yok" if getattr(e, "code", None) == 404 else "ag")
         return None
 
 

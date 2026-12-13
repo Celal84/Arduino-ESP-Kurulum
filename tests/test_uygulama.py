@@ -275,6 +275,18 @@ def test_video_pdf_manifest_adresini_acar(tmp_path):
     assert acilan2 == [] and uyg2.d["bildirim"] == "İnternet yok; bağlanınca yeniden dene."
 
 
+def test_yayinlanmis_surum_yoksa_internet_yok_denmez(tmp_path):
+    import urllib.error
+    yok = urllib.error.HTTPError("https://x.invalid/m.json", 404, "Not Found", {}, None)
+    uyg, *_ = kur(tmp_path, ag=SahteAg(hata=yok))
+    uyg.denetle()                            # açılışta: sessiz
+    assert uyg.d["bildirim"] == ""
+    uyg.denetle(elle=True)
+    assert "Henüz yayınlanmış sürüm yok" in uyg.d["bildirim"] and "İnternet" not in uyg.d["bildirim"]
+    uyg.adres_ac("video")
+    assert "Henüz yayınlanmış sürüm yok" in uyg.d["bildirim"]
+
+
 def test_uygulama_kendini_guncelleme_ayri_dosya(tmp_path):
     exe = tmp_path / "klasor" / "Sablon_v0.1.0.exe"
     exe.parent.mkdir()
