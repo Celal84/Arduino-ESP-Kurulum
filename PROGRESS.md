@@ -115,7 +115,7 @@ main'e push (run 49112468986): yalnızca "Testler ve karar" çalıştı; derleme
 - `releases/latest/download/manifest.json` 200 dönüyor; video ve kılavuz adresleri 200; kurulum dosyası SHA256 tutuyor.
 - Uygulama düzeltmesi: yayınlanmış sürüm yokken (404) artık "İnternet yok" yerine "Henüz yayınlanmış sürüm yok" yazıyor.
 - Temizlik: `smoke-s3`, `smoke-uno` release/etiketleri ve `test/e2e-smoke` dalı silindi. main `sablon: true`.
-- `gh-pages` dalı (tarayıcıdan yükleme sayfası) ilk kez itildi; GitHub Pages ayarı henüz AÇILMADI.
+- GitHub Pages `gh-pages` dalından açıldı: https://celal84.github.io/Arduino-ESP-Kurulum/ (sayfa, web-manifest.json ve factory dosyası 200 dönüyor; tarayıcıdan karta yükleme DENENMEDİ).
 - Yeni örnek sürümü yayınlamak için: `version` dosyasını artır, sonra aynı dispatch'i yeni etiketle çalıştır.
 
 ### Repo durumu
