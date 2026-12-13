@@ -45,3 +45,36 @@ Oturum yarıda kalırsa buradan devam edilir. Her faz bitince güncellenir.
 - `.claude/commands/yeni-proje.md`
 
 ## Bitiş testleri ⏳
+
+### Derleme denemesi (Kart matrisi, run 49114049397, son kod) — 22/22 derlendi, kartta DENENMEDİ
+Her kart LED + düğme ile; Wi-Fi'lı kartlarda Wi-Fi + panel + OTA açık. Sınır: AVR RAM %75, diğer %85.
+
+| Kart | Destek | Sonuç | Flash | Statik RAM |
+|---|---|---|---|---|
+| esp32 | tam | ✅ | %56.7 | %15.6 |
+| esp32 + TFT | tam | ✅ | %58.7 | %15.7 |
+| esp32s2 | tam | ✅ | %53.4 | %13.9 |
+| esp32s3 | tam | ✅ | %34.0 | %15.4 |
+| esp32s3-n16r8 | tam | ✅ | %17.1 | %15.4 |
+| esp32s3-n16r8 + OLED | tam | ✅ | %17.7 | %15.9 |
+| esp32s3-n16r8 + TFT | tam | ✅ | %17.7 | %15.5 |
+| esp32c3 | tam | ✅ | %56.1 | %13.6 |
+| esp32c3 + OLED | tam | ✅ | %58.1 | %14.0 |
+| uno | tam | ✅ | %16.0 | %13.8 |
+| uno + OLED | tam | ✅ | %65.7 | %45.8 |
+| nano (yeni bootloader) | tam | ✅ | %16.8 | %13.8 |
+| nano-eski | tam | ✅ | %16.8 | %13.8 |
+| mega | tam | ✅ | %2.3 | %3.4 |
+| leonardo | tam | ✅ | %25.3 | %9.6 |
+| micro | tam | ✅ | %25.3 | %9.6 |
+| esp32c6 (pioarduino 53.03.13) | deneysel | ✅ | %8.5 | %4.3 |
+| nano-esp32 | deneysel | ✅ | %9.6 | %9.5 |
+| uno-r4-minima | deneysel | ✅ | %15.8 | %10.3 |
+| uno-r4-wifi | deneysel | ✅ | %18.5 | %10.1 |
+| nano-33-iot | deneysel | ✅ | %5.8 | %12.9 |
+| mkr-wifi-1010 | deneysel | ✅ | %6.0 | %11.1 |
+
+Destek dışına alınan deneysel kart yok. Deneysel kartlarda yükleme (dfu-util / bossac) komutları yalnızca birim testle sınandı.
+
+### Şablon koruması ✅
+main'e push (run 49112468986): yalnızca "Testler ve karar" çalıştı; derleme, medya, Windows ve yayın atlandı.
